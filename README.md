@@ -12,6 +12,7 @@ Formally verified in **Lean 4.36.0 + Mathlib4** (`3,683` total lines across `4` 
 > Resolving the Section 6 conjecture of Andrew Krapivin, Benjamin Przybocki, and Bernardo Subercaseaux, *Near-Optimal Encodings of Cardinality Constraints* ([`arXiv:2603.28954v2`](https://arxiv.org/abs/2603.28954), April 16, 2026; SAT 2026, LIPIcs Vol. 377, pp. 23:1–23:17, DOI [`10.4230/LIPIcs.SAT.2026.23`](https://doi.org/10.4230/LIPIcs.SAT.2026.23)), and unconditionally refuting Question 7.1 of Petr Kučera, Petr Savický, and Vojtěch Vorel, *A lower bound on CNF encodings of the at-most-one constraint* (*Theor. Comput. Sci.* **762**, 2019, pp. 51–73, [`arXiv:1704.08934v3`](https://arxiv.org/abs/1704.08934)).
 
 - **Repository:** [`kpcpark/two-cnf-amo-lower-bound`](https://github.com/kpcpark/two-cnf-amo-lower-bound)
+- **Concept DOI (all versions):** [`10.5281/zenodo.24735244`](https://doi.org/10.5281/zenodo.24735244)
 - **Version DOI (`v1.0.0`):** [`10.5281/zenodo.24735245`](https://doi.org/10.5281/zenodo.24735245)
 
 ---
@@ -94,6 +95,7 @@ In the interest of complete scholarly transparency regarding attribution: explor
 ## 5. Citation
 
 - **Repository:** `https://github.com/kpcpark/two-cnf-amo-lower-bound`
+- **Concept DOI (all versions):** `https://doi.org/10.5281/zenodo.24735244`
 - **Version DOI (`v1.0.0`):** `https://doi.org/10.5281/zenodo.24735245`
 - **Primary Open-Problem Sources:**
   - Andrew Krapivin, Benjamin Przybocki, and Bernardo Subercaseaux, *Near-Optimal Encodings of Cardinality Constraints* (`arXiv:2603.28954v2`, April 16, 2026; SAT 2026, LIPIcs Vol. 377, pp. 23:1–23:17, `10.4230/LIPIcs.SAT.2026.23`), Section 6 Conjecture.
