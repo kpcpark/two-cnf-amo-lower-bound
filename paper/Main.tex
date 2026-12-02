@@ -1,0 +1,923 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\AMO}{\mathsf{AtMostOne}}
+\newcommand{\AMK}{\mathsf{AtMost}_k}
+\newcommand{\AMOI}{\mathsf{AMOI}}
+\newcommand{\CPE}{\mathrm{CPE}_2}
+\newcommand{\MEA}{\mathrm{ME}_{\mathrm{A}}}
+\newcommand{\lit}{\mathrm{lit}}
+\newcommand{\vars}{\mathrm{vars}}
+\newcommand{\degL}{\mathrm{deg}}
+\newcommand{\maj}{\mathrm{maj}_3}
+\newcommand{\potH}{h}
+
+\title{A Tight $2n + 4\sqrt{n} - O(1)$ Clause Lower Bound for 2-CNF $\AMO$ Encodings\\and Unconditional 3-CNF Propagation-Complete Separation}
+
+\author{
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}. Standalone Lean~4.36.0 + Mathlib4 formalization and pure-stdlib Python verification suite available at \url{https://github.com/kpcpark/two-cnf-amo-lower-bound} (archival DOI: \url{https://doi.org/10.5281/zenodo.24735245}).} \\
+  \small Independent Researcher
+}
+
+\date{December 2, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In their recent SAT~2026 paper \emph{Near-Optimal Encodings of Cardinality Constraints}~\cite{Krapivin2026arXiv,Krapivin2026SAT} (\texttt{arXiv:2603.28954v2}, LIPIcs Vol.~377), Krapivin, Przybocki, and Subercaseaux constructed a propagation-complete 3-CNF encoding of $\AMO(x_1,\dots,x_n)$ using $2n + 2\sqrt{2n} + O(n^{1/3})$ clauses, refuting the long-standing belief that Chen's 2-CNF product encoding~\cite{Chen2010} ($2n + 4\sqrt{n} + O(n^{1/4})$ clauses) is optimal among all CNF encodings. They left open in Section~6 the conjecture that Chen's product encoding is essentially optimal among \emph{2-CNF} encodings: that every 2-CNF encoding of $\AMO$ requires at least $2n + 4\sqrt{n} - o(\sqrt{n})$ clauses. Earlier, Ku\v{c}era, Savick\'y, and Vorel~\cite{Kucera2019} proved the static spanning-tree lower bound $P_2(n) \ge 2n + 2\sqrt{n} - 3$ and asked (Question~7.1) whether the smallest propagation-complete CNF encoding of an antitone 2-CNF function (specifically $\AMO$) is always 2-CNF.
+
+We completely resolve both problems by an elementary, self-contained inductive proof:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Tight 2-CNF Lower Bound (Theorem~\ref{thm:lower}):} Defining an explicit piecewise integer potential $\potH(n)$, every width-$\le 2$ generalized P-encoding---and in particular every width-$\le 2$ CNF encoding of $\AMO(x_1,\dots,x_n)$, with no propagation-completeness, monotonicity, or auxiliary-minimality assumptions---satisfies, for all $n \ge 1$,
+  \[
+    2n + \potH(n) \;\le\; P_2(n) + 9, \qquad
+    16n \;<\; \bigl(P_2(n) + 12 - 2n\bigr)^2, \qquad
+    P_2(n) \;>\; 2n + 4\sqrt{n} - 12.
+  \]
+  This resolves Krapivin--Przybocki--Subercaseaux's Section~6 conjecture with $O(1)$ additive error (strengthening $-o(\sqrt{n})$ to $-12$) and doubles the Ku\v{c}era--Savick\'y--Vorel coefficient from $2\sqrt{n}$ to $4\sqrt{n}$.
+  \item \textbf{Two-Sided Exact Asymptotic Optimality (Theorem~\ref{thm:limit}):} A non-recursive 2-level Chen product encoding $\CPE(n)$ satisfies $P_2(n) \le 2n + 4\lfloor\sqrt{n}\rfloor + 12\lfloor\sqrt{\lfloor\sqrt{n}\rfloor + 1}\rfloor + 16$ for all $n \ge 1$, yielding the exact limit $\lim_{n\to\infty}(P_2(n) - 2n)/\sqrt{n} = 4$.
+  \item \textbf{Unconditional Negative Resolution of Ku\v{c}era--Savick\'y--Vorel Question~7.1 (Theorem~\ref{thm:sep}):} A non-recursive 3-CNF multipartite encoding $\MEA(n)$ is propagation complete under the verbatim input-literal definition (KPS Def.~2 / KSV Def.~2.4), obeys $|\MEA(n)| \le 2n + 2\sqrt{2n} + 51\lceil n^{1/6}\rceil^2$ for all $n \ge 1$, and satisfies $|\MEA(n)| < P_2(n)$ unconditionally for all $n \ge 4{,}826{,}810 = 13^6 + 1$ (with sharp computational crossover $N_0 = 417{,}962$), strictly separating propagation-complete 3-CNF from all 2-CNF encodings by $(4 - 2\sqrt{2})\sqrt{n} - O(n^{1/3}) \approx 1.17157\sqrt{n}$ clauses.
+\end{enumerate}
+For completeness within the same formal model, we also formalize T.~J.~Schaefer's classical bijunctive majority-closure corollary~\cite{Schaefer1978} (Proposition~\ref{prop:schaefer}, not novel), showing that no width-$\le 2$ CNF encodes $\AMK$ for $2 \le k < n$. Every theorem and lemma is machine-checked in Lean~4.36.0 + Mathlib4 ($3{,}683$ lines across $4$ modules plus barrel entry, $132$ theorem declarations, $43$ audited principal theorems, zero \texttt{sorry}s, zero proof linter warnings, strictly standard axioms) alongside a 100\% pure-stdlib Python verifier (\texttt{20/20} \texttt{pytest} passing, \texttt{max\_abs\_error = 0}).
+\end{abstract}
+
+\section{Introduction, Main Results, and Scope Boundaries}\label{sec:intro}
+
+The \emph{at-most-one} constraint $\AMO(x_1,\dots,x_n)$ asserts that at most one of $n$ Boolean input variables evaluates to true. Compact conjunctive normal form (CNF) encodings of $\AMO$ are foundational in propositional proof complexity, SAT solving, and circuit lower bounds. The naive pairwise encoding uses $\binom{n}{2}$ binary clauses; Sinz's sequential counter~\cite{Sinz2005} reduces this to $3n - 4$ binary clauses; and Chen's recursive \emph{product encoding}~\cite{Chen2010} achieves $2n + 4\sqrt{n} + O(n^{1/4})$ binary clauses while preserving propagation completeness.
+
+For over a decade it was widely believed that Chen's $2n + 4\sqrt{n} + o(\sqrt{n})$ bound might be optimal among all CNF encodings of $\AMO$. In a landmark study, Ku\v{c}era, Savick\'y, and Vorel~\cite{Kucera2019} introduced the exact minimal clause-count function $P_2(n)$ for 2-CNF generalized P-encodings (defined below), proved $P_2(n) = 3n - 6$ for $3 \le n \le 10$ (\cite[Theorem~2.8(1), Theorem~6.10(1)]{Kucera2019}), and established the first nontrivial super-$2n$ lower bound for 2-CNF encodings,
+\[
+  P_2(n) \;\ge\; 2n + 2\sqrt{n} - 3 \qquad (n \ge 9),
+\]
+by combining Mantel's theorem ($|Y| \ge 2\sqrt{n}$ auxiliary variables) with a static spanning-tree lower bound $|\psi| \ge |Y| - 3$ on auxiliary-only clauses (\cite[Proposition~6.9, Theorem~6.10(1)]{Kucera2019}). They further posed the following open problem (\cite[Question~7.1]{Kucera2019}):
+\begin{quote}
+\emph{Is the smallest propagation-complete CNF encoding of an antitone 2-CNF Boolean function (in particular $\AMO$) always a 2-CNF formula?}
+\end{quote}
+
+Recently, Krapivin, Przybocki, and Subercaseaux~\cite{Krapivin2026arXiv,Krapivin2026SAT} (SAT~2026) broke the $2n + 4\sqrt{n}$ barrier in general CNF by introducing a propagation-complete \emph{3-CNF} multipartite encoding using $2n + 2\sqrt{2n} + O(n^{1/3})$ clauses (\cite[Theorem~1]{Krapivin2026arXiv}), alongside a general unrestricted-width CNF lower bound of $2n + \sqrt{n+1} - 2$ (\cite[Theorem~2]{Krapivin2026arXiv}). Because $2\sqrt{2} \approx 2.828 > 2$, however, Ku\v{c}era--Savick\'y--Vorel's $2n + 2\sqrt{n} - 3$ lower bound remained strictly below the 3-CNF upper bound, leaving both the optimality of Chen's 2-CNF encoding and Question~7.1 unresolved. In Section~6 of~\cite{Krapivin2026arXiv,Krapivin2026SAT}, Krapivin, Przybocki, and Subercaseaux explicitly conjectured:
+\begin{quote}
+\emph{``In fact, we conjecture that Chen's product encoding is essentially optimal for 2-CNF encodings, in the sense that every 2-CNF encoding for $\AMO$ has at least $2n + 4\sqrt{n} - o(\sqrt{n})$ clauses.''}
+\end{quote}
+
+\subsection{Why the Static Spanning-Tree Barrier Stuck at $2\sqrt{n}$, and Our Dynamic Mechanism}
+
+The Ku\v{c}era--Savick\'y--Vorel bound $2n + 2\sqrt{n} - 3$ counts auxiliary clauses statically in a single snapshot: every auxiliary variable needs at least one auxiliary clause to connect the implication graph, yielding only $|\psi| \approx |Y| \approx 2\sqrt{n}$ instead of $4\sqrt{n}$.
+
+Our proof replaces this static snapshot with a \emph{dynamic source-peeling induction} on the auxiliary implication DAG $D(\psi)$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item After eliminating tautologies, forced literals, unit clauses, positive input literals, degree-$1$ inputs, high-degree ($\ge 3$) inputs, and direct input-input clauses, a minimal encoding enters \emph{pure regular form} $\varphi = \varphi_{\mathrm{in}} \sqcup \psi$ with $|\varphi_{\mathrm{in}}| = 2n$, where every input $x \in X$ has exactly two clauses $s(\neg x, u_x)$ and $s(\neg x, v_x)$ with distinct auxiliary literals $u_x, v_x$.
+  \item Minimality forces $D(\psi)$ to be \emph{acyclic} (any cycle identifies two equivalent literals and collapses an edge into a tautology) and forces every auxiliary literal $l$ and $\neg l$ to have total degree $\degL_\varphi(l) \ge 2$ via Davis--Putnam variable elimination (since $0 < q$ and $1 \cdot q < 1 + q$).
+  \item Because $D(\psi)$ is a finite DAG, every auxiliary literal is reachable from a \emph{source} $s \in S := \{l \in \lit(Y_{\mathrm{used}}) : \degL_\psi(l) = 0\}$. Deleting any source $l \in S$ together with its incident inputs $X_l$ ($|X_l| = \degL_\varphi(l) \ge 2$) and all $\degL_\varphi(\neg l) \ge 2$ clauses containing $\neg l$ removes at least $2|X_l| + 2$ clauses while preserving the generalized P-encoding property on $X \setminus X_l$:
+  \[
+    P_2\bigl(n - |X_l|\bigr) + 2|X_l| + 2 \;\le\; P_2(n).
+  \]
+  \item Choosing $v \in S$ of \emph{minimum} input degree $d_{\min} := |X_v| \ge 2$, each $x \in X_v$ has a partner literal $w(x) \ne v$ reachable from some source $s(x) \in S$. By 2-SAT implication completeness and shortest-path decomposition between distinct $x_1, x_2 \in X_v$, we derive $s(x_1) \leadsto_\varphi \neg s(x_2)$. Hence $s : X_v \to S$ is injective (giving $I_v := s(X_v)$ of size $d_{\min}$) and the input sets $\{X_u : u \in I_v\}$ are \emph{pairwise disjoint}, forcing the one-line bound
+  \[
+    d_{\min}^2 \;=\; |I_v| \cdot d_{\min} \;\le\; \sum_{u \in I_v} |X_u| \;=\; \Bigl|\bigsqcup_{u \in I_v} X_u\Bigr| \;\le\; n \quad\Longrightarrow\quad 2 \le d_{\min} \le \lfloor\sqrt{n}\rfloor.
+  \]
+  \item Peeling at most $\sqrt{n}$ inputs costs an excess of at least $2$ clauses per step; solving this recurrence with an exact piecewise integer potential $\potH(n)$ yields $2n + \potH(n) \le P_2(n) + 9$, which immediately implies $P_2(n) > 2n + 4\sqrt{n} - 12$.
+\end{enumerate}
+
+\subsection{Formal Definitions and Statements of the Main Results}\label{sec:statements}
+
+Throughout, variables range over $\N$, literals are pairs $l = (v, b) \in \N \times \{\bot, \top\}$ with negation $\neg(v, b) := (v, \neg b)$ (writing $v$ for $(v, \top)$ and $\neg v$ for $(v, \bot)$), a general \emph{clause} is a finite set $c \subseteq \N \times \{\bot,\top\}$, a \emph{CNF formula} is a finite set $\varphi$ of clauses, a \emph{2-clause} is an unordered pair $s(a, b) \in \mathrm{Sym}^2(\N \times \{\bot,\top\})$ (representing $(a \lor b)$, with $s(a,a)$ a unit clause), and a \emph{2-CNF formula} is a finite set $\varphi$ of 2-clauses. An assignment $\sigma : \N \to \{\bot, \top\}$ satisfies a literal $(v, b)$ iff $\sigma(v) = b$, satisfies a clause iff it satisfies at least one literal in it, and satisfies a formula iff it satisfies every clause in it.
+
+For a finite input variable set $X \subset \N$ and $k \in \N$, define
+\[
+  \AMK(X, \tau) \;\Longleftrightarrow\; \bigl|\{v \in X : \tau(v) = \top\}\bigr| \le k, \qquad
+  \AMO(X, \tau) \;:=\; \mathsf{AtMost}_1(X, \tau).
+\]
+
+\begin{definition}[CNF Encodings, Generalized P-Encodings, and $P_2(n)$]\label{def:enc}
+Let $X \subset \N$ be finite and let $f : (\N \to \{\bot,\top\}) \to \mathrm{Prop}$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item (\cite[Def.~1]{Krapivin2026arXiv} / \cite[Def.~5]{Krapivin2026SAT}) A CNF formula $\varphi$ \emph{encodes $f$ on $X$} (written $\mathrm{IsEnc}(f, X, \varphi)$) if for every $\tau : \N \to \{\bot,\top\}$,
+  \[
+    f(\tau) \;\Longleftrightarrow\; \exists \sigma : \N \to \{\bot,\top\},\; \bigl(\forall v \in X,\; \sigma(v) = \tau(v)\bigr) \land \sigma \models \varphi.
+  \]
+  We write $\mathrm{IsAmoEnc}(X, \varphi) := \mathrm{IsEnc}(\AMO(X), X, \varphi)$. (Analogously $\mathrm{IsEnc}_2(f, X, \varphi)$ for 2-CNF formulas.)
+  \item (\cite[App.~B Def.~3]{Krapivin2026arXiv}; \cite{Kucera2019}) A CNF (or 2-CNF) formula $\varphi$ is a \emph{generalized P-encoding} on $X$ (written $\mathrm{IsGenPEnc}(X, \varphi)$, resp.\ $\mathrm{IsGenPEnc}_2(X, \varphi)$) if:
+  \begin{enumerate}[label=(P\arabic*),leftmargin=2.4em,itemsep=1pt]
+    \item $\forall x \in X,\; \exists \sigma,\; \sigma \models \varphi \land \sigma(x) = \top$;
+    \item $\forall x \ne y \in X,\; \forall \sigma,\; \sigma \models \varphi \implies \sigma(x) = \bot \lor \sigma(y) = \bot$.
+  \end{enumerate}
+  \item For $n \in \N$, define the minimum 2-CNF generalized P-encoding size
+  \[
+    P_2(n) \;:=\; \inf\bigl\{\, |\varphi| \;\big|\; \exists X \subset \N \text{ finite},\; \exists \text{ 2-CNF } \varphi,\; |X| = n \land \mathrm{IsGenPEnc}_2(X, \varphi) \,\bigr\}.
+  \]
+\end{enumerate}
+\end{definition}
+
+Note that $P_2(n)$ coincides with $\mathcal{P}_2(n)$ of Ku\v{c}era--Savick\'y--Vorel~\cite{Kucera2019}: every $\AMO$ encoding satisfies $\mathrm{IsGenPEnc}$ (Lemma~\ref{lem:bridge}), so any lower bound on $P_2(n)$ applies unconditionally to every width-$\le 2$ CNF encoding of $\AMO$; conversely, our upper-bound witness $\CPE(n)$ has at least one negative literal in every clause, hence also satisfies the all-false assignment $\sigma \equiv \bot$ and gives a valid $\mathrm{IsAmoEnc}$ witness.
+
+\begin{definition}[Piecewise Integer Potential $\potH(n)$]\label{def:potH}
+For $n \ge 1$, let $k := \lfloor\sqrt{n}\rfloor$ (so $k^2 \le n < (k+1)^2$) and define
+\[
+  \potH(n) \;:=\;
+  \begin{cases}
+    4k - 1 & \text{if } n = k^2, \\
+    4k     & \text{if } k^2 < n < k^2 + k, \\
+    4k + 1 & \text{if } n = k^2 + k, \\
+    4k + 2 & \text{if } k^2 + k < n < (k+1)^2.
+  \end{cases}
+\]
+\end{definition}
+
+\begin{definition}[Input Propagation Completeness --- Verbatim~\cite{Krapivin2026arXiv,Kucera2019}]\label{def:pc}
+Given a CNF formula $\varphi$ and a set $A$ of assumption literals, write $\varphi \land A \vdash_1 l$ if $l$ is derivable from $\varphi$ and $A$ by iterated unit propagation (inductively: either $l \in A$, or there is $c \in \varphi$ with $l \in c$ and $\varphi \land A \vdash_1 \neg u$ for every $u \in c \setminus \{l\}$). Write $\varphi \land A \vdash_1 \bot$ if either $\varphi \land A \vdash_1 l$ and $\varphi \land A \vdash_1 \neg l$ for some literal $l$, or there is $c \in \varphi$ with $\varphi \land A \vdash_1 \neg u$ for all $u \in c$. Write $\varphi \land A \models l$ if every assignment satisfying $\varphi$ and every literal in $A$ also satisfies $l$.
+
+Following~\cite[Def.~2]{Krapivin2026arXiv} (\cite[Def.~6]{Krapivin2026SAT}, \cite[Def.~2.4]{Kucera2019}), a CNF formula $\varphi$ is \emph{(input) propagation complete} on $X$ (written $\mathrm{IsPropComplete}(X, \varphi)$) if for every finite set $A \subseteq \lit(X)$ and every literal $l \in \lit(X)$,
+\[
+  \varphi \land A \models l \;\Longrightarrow\; \bigl(\varphi \land A \vdash_1 l \;\lor\; \varphi \land A \vdash_1 \bot\bigr).
+\]
+\end{definition}
+
+\begin{theorem}[Universal $2n + 4\sqrt{n} - O(1)$ 2-CNF Lower Bound --- Resolution of KPS~\S6]\label{thm:lower}
+For every integer $n \ge 1$,
+\[
+  2n + \potH(n) \;\le\; P_2(n) + 9, \qquad
+  2n \;\le\; P_2(n) + 12, \qquad
+  16n \;<\; \bigl(P_2(n) + 12 - 2n\bigr)^2,
+\]
+and consequently
+\[
+  P_2(n) \;>\; 2n + 4\sqrt{n} - 12.
+\]
+In particular, for every finite input set $X \subset \N$ of size $|X| = n \ge 1$ and every CNF formula $\varphi$ of clause width at most $2$ encoding $\AMO(X)$ (with arbitrary auxiliary variables and no propagation-completeness or monotonicity hypotheses),
+\[
+  2n + \potH(n) \;\le\; |\varphi| + 9 \qquad\text{and}\qquad |\varphi| \;>\; 2n + 4\sqrt{n} - 12.
+\]
+\end{theorem}
+
+\begin{theorem}[Non-Recursive Chen Upper Bound and Exact Two-Sided Limit $= 4$]\label{thm:limit}
+For every integer $n \ge 1$, the non-recursive 2-level Chen product encoding $\CPE(n)$ is a valid 2-CNF generalized P-encoding (and $\AMO$ encoding) on $n$ inputs satisfying
+\[
+  P_2(n) \;\le\; |\CPE(n)| \;\le\; 2n + 4\lfloor\sqrt{n}\rfloor + 12\bigl\lfloor\sqrt{\lfloor\sqrt{n}\rfloor + 1}\bigr\rfloor + 16.
+\]
+Combined with Theorem~\ref{thm:lower},
+\[
+  \lim_{n \to \infty} \frac{P_2(n) - 2n}{\sqrt{n}} \;=\; 4.
+\]
+\end{theorem}
+
+\begin{theorem}[Unconditional Negative Resolution of Ku\v{c}era--Savick\'y--Vorel Question~7.1]\label{thm:sep}
+For every integer $n \ge 1$, there exists an explicit non-recursive 3-CNF formula $\MEA(n)$ on an $n$-element input set $X$ such that:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item every clause of $\MEA(n)$ has width at most $3$, $\mathrm{IsAmoEnc}(X, \MEA(n))$ holds, and $\MEA(n)$ is input propagation complete on $X$ ($\mathrm{IsPropComplete}(X, \MEA(n))$, verbatim Definition~\ref{def:pc} over $\lit(X)$);
+  \item with $p := \lceil n^{1/6}\rceil + 2$ and $q := \lfloor\sqrt{n / \binom{p}{2}}\rfloor + 1$,
+  \[
+    |\MEA(n)| \;\le\; 2n + 2pq + 6p\lfloor\sqrt{q}\rfloor + 5p - 10
+    \;\le\; 2n + 2\sqrt{2n} + 51\lceil n^{1/6}\rceil^2;
+  \]
+  \item for every $n \ge 4{,}826{,}810 = 13^6 + 1$, unconditionally without lookup tables, $|\MEA(n)| < P_2(n)$.
+\end{enumerate}
+Moreover, exact integer verification certifies that the closed-form upper bound $2n + 2pq + 6p\lfloor\sqrt{q}\rfloor + 5p - 10$ strictly beats the lower bound $2n + \potH(n) - 9$ for all $n \ge 417{,}962$ (sharp threshold for the $\lfloor\sqrt{q}\rfloor + 1$ inner grid; $n \ge 446{,}892$ for the $\lceil\sqrt{q}\rceil$ variant).
+\end{theorem}
+
+\begin{proposition}[Classical Bijunctive Uniqueness Corollary --- T.~J.~Schaefer, STOC~1978~\cite{Schaefer1978}; Not Novel]\label{prop:schaefer}
+For every finite set $X \subset \N$, every integer $k$ with $2 \le k < |X|$, and every CNF formula $\varphi$ whose clauses all have width at most $2$, $\varphi$ does not encode $\AMK(X)$. Thus $k = 1$ ($\AMO$) is the unique nontrivial cardinality threshold admitting 2-CNF encodings.
+\end{proposition}
+
+\subsection{Explicit Scope Boundaries and Remaining Open Problems}\label{sec:open}
+
+To avoid any overstatement, we state three open boundaries that remain unresolved by the present work:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Lower-order term in $P_2(n)$:} Theorem~\ref{thm:lower} and~\cite{Chen2010} trap $P_2(n) - (2n + 4\sqrt{n})$ between $-12$ (more tightly $\potH(n) - 4\sqrt{n} - 9$) and $+O(n^{1/4})$. Determining the true lower-order growth rate---in particular whether $O(n^{1/4})$ is necessary or improvable to $O(1)$---remains open.
+  \item \textbf{Leading $\sqrt{n}$ coefficient for 3-CNF and unrestricted-width CNF:} Our proof relies fundamentally on the binary implication digraph of 2-CNF (Steps~1b, 3a, and~5). For 3-CNF and unrestricted-width CNF encodings of $\AMO(x_1,\dots,x_n)$, closing the leading $\sqrt{n}$-coefficient gap $c \in [1, 2\sqrt{2}]$ in $2n + c\sqrt{n} + o(\sqrt{n})$ between Krapivin--Przybocki--Subercaseaux's general CNF lower bound $2n + \sqrt{n+1} - 2$ (\cite[Theorem~2]{Krapivin2026arXiv}) and their propagation-complete 3-CNF upper bound $2n + 2\sqrt{2n} + O(n^{1/3})$ (\cite[Theorem~1]{Krapivin2026arXiv}) / non-PC disjunctive-grid constructions remains open.
+  \item \textbf{Finite separation crossover and Full-PC over $X \cup Y$:} Tightening the minimal $n_{\min}$ at which some propagation-complete 3-CNF encoding beats all 2-CNF encodings below our certified threshold $N_0 = 417{,}962$ ($446{,}892$ for $\lceil\sqrt{q}\rceil$ inner grids; $4{,}826{,}810$ for our lookup-free Lean tail) remains open. Furthermore, $\MEA(n)$ satisfies Input-PC (over $\lit(X)$) but \emph{not} Full-PC over $\lit(X \cup Y)$ (see Remark~\ref{rem:fullpc}); whether a Full-PC 3-CNF encoding also beats all 2-CNF encodings remains open.
+\end{enumerate}
+
+\section{Model Bridge, 2-SAT Completeness, and Step 1 Minimality}\label{sec:model}
+
+This section corresponds to \texttt{TwoCnfAmo/Model.lean}.
+
+\begin{lemma}[Width-$\le 2$ CNF Bridge and Existence of Minimizers]\label{lem:bridge}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item If $\mathrm{IsAmoEnc}(X, \varphi)$, then $\mathrm{IsGenPEnc}(X, \varphi)$.
+  \item If $\varphi$ is a CNF formula with $\emptyset \notin \varphi$ and $|c| \le 2$ for every $c \in \varphi$, then there exists a 2-CNF formula $\varphi'$ with $|\varphi'| \le |\varphi|$ such that $\sigma \models \varphi' \iff \sigma \models \varphi$ for all $\sigma$. Consequently, whenever $|X| = n \ge 1$ and $\mathrm{IsGenPEnc}(X, \varphi)$ holds for a width-$\le 2$ CNF $\varphi$, we have $P_2(n) \le |\varphi|$.
+  \item For every $n \in \N$, the set defining $P_2(n)$ is nonempty (witnessed by the pairwise encoding $\{s(\neg x, \neg y) : x \ne y \in X\}$ on $X = \{0,\dots,n-1\}$), so there exists a minimizer $(X, \varphi)$ with $|X| = n$, $\mathrm{IsGenPEnc}_2(X, \varphi)$, and $|\varphi| = P_2(n)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) For each $x \in X$, the indicator assignment $\tau_x(v) := [v = x]$ has $|\{v \in X : \tau_x(v) = \top\}| = 1 \le 1$, so $\mathrm{IsAmoEnc}(X, \varphi)$ yields an extension $\sigma \models \varphi$ with $\sigma(x) = \top$, verifying~(P1). Conversely, if $\sigma \models \varphi$ had $\sigma(x) = \sigma(y) = \top$ for distinct $x, y \in X$, then $\sigma$ extends $\sigma|_X$, so $\AMO(X, \sigma)$ would give $2 = |\{x, y\}| \le |\{v \in X : \sigma(v) = \top\}| \le 1$, a contradiction; this proves~(P2).
+
+(b) Map each $c \in \varphi$ to $s(a, a)$ if $c = \{a\}$ and to $s(a, b)$ if $c = \{a, b\}$. Every literal $l$ satisfies $l \in \mathrm{image}(c) \iff l \in c$, so the image $\varphi'$ has $|\varphi'| \le |\varphi|$ and identical satisfying assignments. When $|X| = n \ge 1$, (P1) gives a satisfying assignment of $\varphi$, forcing $\emptyset \notin \varphi$, and therefore $P_2(n) \le |\varphi'| \le |\varphi|$.
+
+(c) For $X = \{0,\dots,n-1\}$ and $\varphi_{\mathrm{dir}} := \{s(\neg x, \neg y) : x, y \in X, x \ne y\}$, each $\tau_x$ satisfies $\varphi_{\mathrm{dir}}$ (at least one of $a \ne x$ or $b \ne x$ holds for $a \ne b$), while any $\sigma \models \varphi_{\mathrm{dir}}$ directly satisfies $s(\neg x, \neg y)$ for $x \ne y \in X$. Since the set of attainable cardinalities is a nonempty subset of $\N$, its minimum $P_2(n)$ is attained.
+\end{proof}
+
+For any 2-CNF formula $\varphi$, define its \emph{implication digraph} $D(\varphi)$ on literals by putting a directed edge $u \to_\varphi v$ whenever $s(\neg u, v) \in \varphi$. Write $u \leadsto_\varphi v$ for reflexive-transitive reachability (length $\ge 0$) and $u \leadsto^+_\varphi v$ for transitive reachability (length $\ge 1$). Because $s(\neg u, v) = s(\neg(\neg v), \neg u)$, the edge relation is contrapositive-symmetric: $u \to_\varphi v \iff \neg v \to_\varphi \neg u$, and hence $u \leadsto_\varphi v \iff \neg v \leadsto_\varphi \neg u$. Moreover, by induction on path length, $u \leadsto_\varphi v$ implies that every $\sigma \models \varphi$ with $\sigma \models u$ also satisfies $\sigma \models v$.
+
+\begin{proposition}[Self-Contained 2-SAT Implication Completeness~\cite{Aspvall1979}]\label{prop:2sat}
+Let $\varphi$ be a 2-CNF formula such that $l \not\leadsto_\varphi \neg l$ for every literal $l$. If $a, b$ are literals with $a \not\leadsto_\varphi \neg b$, then there exists an assignment $\sigma$ satisfying $\varphi$, $a$, and $b$.
+\end{proposition}
+
+\begin{proof}
+Call a set of literals $T$ \emph{valid} if it is consistent ($l \in T \implies \neg l \notin T$) and outgoing-closed ($u \in T \land u \to_\varphi v \implies v \in T$). We first prove by induction on any finite set of variables $U \subset \N$ that every valid $T$ extends to a valid $T' \supseteq T$ covering $U$ (i.e., $(v, \top) \in T'$ or $(v, \bot) \in T'$ for every $v \in U$). The empty base $U = \emptyset$ is trivial. For $U = \{v\} \cup U_0$, apply the induction hypothesis to $U_0$ to obtain a valid $T_1 \supseteq T$ covering $U_0$. If $(v, \top) \in T_1$ or $(v, \bot) \in T_1$, take $T' = T_1$. Otherwise, set
+\[
+  T_2 \;:=\; T_1 \cup \{z : (v, \top) \leadsto_\varphi z\}.
+\]
+Outgoing-closure of $T_2$ is immediate from outgoing-closure of $T_1$ and transitivity of $\leadsto_\varphi$. For consistency, suppose both $l, \neg l \in T_2$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item $l, \neg l \in T_1$ contradicts consistency of $T_1$;
+  \item $l \in T_1$ and $(v, \top) \leadsto_\varphi \neg l$ gives, by contraposition, $l \leadsto_\varphi (v, \bot)$, whence $(v, \bot) \in T_1$ by outgoing-closure of $T_1$, contradiction (and symmetrically if $\neg l \in T_1$ and $(v, \top) \leadsto_\varphi l$);
+  \item $(v, \top) \leadsto_\varphi l$ and $(v, \top) \leadsto_\varphi \neg l$ gives $(v, \top) \leadsto_\varphi l \leadsto_\varphi (v, \bot)$ by contraposition, contradicting our hypothesis $(v, \top) \not\leadsto_\varphi (v, \bot)$.
+\end{itemize}
+Clearly $(v, \top) \in T_2$, so $T_2$ covers $\{v\} \cup U_0$.
+
+Now define $T_0 := \{z : a \leadsto_\varphi z \lor b \leadsto_\varphi z\}$. Outgoing-closure of $T_0$ is immediate. Consistency of $T_0$ holds because $a \leadsto_\varphi l$ and $a \leadsto_\varphi \neg l$ would give $a \leadsto_\varphi \neg a$; $b \leadsto_\varphi l$ and $b \leadsto_\varphi \neg l$ would give $b \leadsto_\varphi \neg b$; and $a \leadsto_\varphi l$ with $b \leadsto_\varphi \neg l$ (or vice versa) would give $a \leadsto_\varphi l \leadsto_\varphi \neg b$, contradicting $a \not\leadsto_\varphi \neg b$.
+
+Apply the extension lemma to $U := \vars(\varphi)$ and $T_0$ to obtain a valid set $T \supseteq T_0$ covering $\vars(\varphi)$. Define $\sigma(v) := \top$ iff $(v, \top) \in T$. By consistency of $T$, every $l \in T$ satisfies $\sigma \models l$: if $l = (v, \top) \in T$ then $\sigma(v) = \top$, and if $l = (v, \bot) \in T$ then $(v, \top) \notin T$ so $\sigma(v) = \bot$. In particular $\sigma \models a$ and $\sigma \models b$ since $a, b \in T_0 \subseteq T$. Finally, for any clause $s(l_1, l_2) \in \varphi$, if $\sigma \not\models l_1$, then since the variable of $l_1$ lies in $\vars(\varphi)$ and is covered by $T$, we must have $\neg l_1 \in T$; as $\neg l_1 \to_\varphi l_2$, outgoing-closure yields $l_2 \in T$ and hence $\sigma \models l_2$. Thus $\sigma \models \varphi$.
+\end{proof}
+
+Call a 2-CNF formula $\varphi$ \emph{minimal} on $X$ (written $\mathrm{IsMinimal}_2(X, \varphi)$) if $\mathrm{IsGenPEnc}_2(X, \varphi)$ and $|\varphi| \le |\varphi'|$ for every 2-CNF $\varphi'$ with $\mathrm{IsGenPEnc}_2(X, \varphi')$.
+
+\begin{proposition}[Step 1: Minimality Preprocessing for $|X| \ge 2$]\label{prop:step1}
+Let $\mathrm{IsMinimal}_2(X, \varphi)$ with $|X| \ge 2$. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item \emph{(No tautologies)} $s(l, \neg l) \notin \varphi$ for every literal $l$.
+  \item \emph{(No forced literals)} For every literal $l$, there exists $\sigma \models \varphi$ with $\sigma \not\models l$.
+  \item \emph{(No unit clauses)} $s(l, l) \notin \varphi$ for every literal $l$.
+  \item \emph{(No self-contradictory paths \& input reachability)} $l \not\leadsto_\varphi \neg l$ for all $l$, and $x \leadsto_\varphi \neg y$ for all distinct $x, y \in X$.
+  \item \emph{(No positive input literals)} For every $c \in \varphi$ and every $x \in X$, $(x, \top) \notin c$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Deleting a tautology $s(l, \neg l)$ does not change the set of satisfying assignments and reduces $|\varphi|$ by $1$, contradicting minimality.
+
+(b) Suppose for contradiction that $\varphi \models l$, i.e., every $\sigma \models \varphi$ satisfies $l = (v, b)$.
+\emph{Case 1: $v \in X$.} If $b = \bot$, then (P1) gives $\sigma \models \varphi$ with $\sigma(v) = \top$, violating $\sigma \models (v, \bot)$. If $b = \top$, pick $y \in X \setminus \{v\}$ (using $|X| \ge 2$) and $\sigma \models \varphi$ with $\sigma(y) = \top$; by (P2), $\sigma(v) = \bot$, violating $\sigma \models (v, \top)$.
+
+\emph{Case 2: $v \notin X$.} Pick any $x_0 \in X$ and $\sigma_0 \models \varphi$ by (P1). First, $l$ must appear in at least one clause of $\varphi$: otherwise, flipping $\sigma_1 := \sigma_0[v := \neg b]$ can only flip literals equal to $\neg l$ from false to true while leaving all literals of variables $\ne v$ unchanged, so $\sigma_1 \models \varphi$ yet $\sigma_1 \not\models l$, contradiction. Now let $\varphi_{\mathrm{rem}} := \{c \in \varphi : l \notin c\}$ (strictly smaller than $\varphi$) and form $\varphi'$ from $\varphi_{\mathrm{rem}}$ by replacing every clause $s(\neg l, u)$ with $s(u, u)$ and leaving all other clauses untouched. Then $|\varphi'| \le |\varphi_{\mathrm{rem}}| < |\varphi|$.
+Every $\sigma \models \varphi$ satisfies $\sigma \models l$, so in any $s(\neg l, u) \in \varphi_{\mathrm{rem}}$ we must have $\sigma \models u$, hence $\sigma \models \varphi'$; this preserves~(P1).
+For~(P2), let $\sigma \models \varphi'$ and set $\sigma' := \sigma[v := b]$. Every clause $c \in \varphi$ containing $l$ is satisfied by $\sigma'$. If $l \notin c$ and $\neg l \in c$, write $c = s(\neg l, u)$; then $s(u, u) \in \varphi'$, so $\sigma \models u$. Moreover $u$ cannot have variable $v$: $u = l$ is impossible since $l \notin c$, and $u = \neg l$ would mean $s(\neg l, \neg l) \in \varphi$, contradicting $\sigma_0 \models \varphi$ and $\sigma_0 \models l$. Hence $\sigma'$ agrees with $\sigma$ on $u$, so $\sigma' \models c$. Finally, if neither $l$ nor $\neg l$ is in $c$, then $c \in \varphi'$ mentions no literal of variable $v$, so $\sigma' \models c$. Thus $\sigma' \models \varphi$. Since $v \notin X$, $\sigma'$ agrees with $\sigma$ on $X$, so (P2) for $\varphi$ transfers to $\varphi'$. This contradicts minimality of $\varphi$.
+
+(c) If $s(l, l) \in \varphi$, then $\varphi \models l$, contradicting~(b).
+
+(d) If $l \leadsto_\varphi \neg l$, then by~(b) pick $\sigma \models \varphi$ with $\sigma \not\models \neg l$, i.e., $\sigma \models l$; soundness of $\leadsto_\varphi$ yields $\sigma \models \neg l$, contradiction. For distinct $x, y \in X$, if $(x, \top) \not\leadsto_\varphi (y, \bot)$, Proposition~\ref{prop:2sat} yields $\sigma \models \varphi$ with $\sigma(x) = \top$ and $\sigma(y) = \top$, contradicting~(P2).
+
+(e) Let $\varphi' := \{c \in \varphi : \forall z \in X,\; (z, \top) \notin c\} \subseteq \varphi$. Since $\varphi' \subseteq \varphi$, (P1) is preserved immediately. To verify~(P2), fix distinct $x, y \in X$ and take a \emph{shortest} path $x = e_0 \to_\varphi e_1 \to_\varphi \dots \to_\varphi e_{k_0} = \neg y$ in $D(\varphi)$ (existing by~(d)). We claim every edge $e_j \to_\varphi e_{j+1}$ ($0 \le j < k_0$), corresponding to clause $s(\neg e_j, e_{j+1}) \in \varphi$, lies in $\varphi'$, i.e., neither $\neg e_j$ nor $e_{j+1}$ is $(z, \top)$ for any $z \in X$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $\neg e_j = (z, \top)$ for some $z \in X$, then $e_j = \neg z$. If $z = y$, the prefix $x = e_0 \to \dots \to e_j = \neg y$ has length $j < k_0$, contradicting minimality of $k_0$. If $z \ne y$, then $\neg z = e_j \leadsto_\varphi \neg y$ gives $y \leadsto_\varphi z$ by contraposition, which combined with $z \leadsto_\varphi \neg y$ (by~(d)) gives $y \leadsto_\varphi \neg y$, contradicting~(d).
+  \item If $e_{j+1} = (z, \top)$ for some $z \in X$: if $z = x$, the suffix $e_{j+1} \to \dots \to e_{k_0}$ has length $k_0 - (j+1) < k_0$, contradicting minimality of $k_0$. If $z \ne x$, then $x \leadsto_\varphi z$ combined with $z \leadsto_\varphi \neg x$ (by~(d)) gives $x \leadsto_\varphi \neg x$, contradicting~(d).
+\end{itemize}
+Hence $x \leadsto_{\varphi'} \neg y$, so soundness of $\leadsto_{\varphi'}$ implies (P2) for $\varphi'$. Minimality gives $|\varphi| \le |\varphi'|$; since $\varphi' \subseteq \varphi$, we conclude $\varphi' = \varphi$.
+\end{proof}
+
+\section{Regular-Form Reduction, Acyclicity, and Source-Degree Recurrence}\label{sec:reduction}
+
+This section corresponds to \texttt{TwoCnfAmo/Reduction.lean}. For any 2-CNF $\varphi$ and literal $l$, let $\degL_\varphi(l) := |\{c \in \varphi : l \in c\}|$.
+
+\subsection{Literal Substitution and Step 2 (Regular-Form Reduction)}
+
+Given literals $\mathrm{src}, \mathrm{dst}$, define literal substitution $\mathrm{subst}(\mathrm{src}, \mathrm{dst}, l)$ mapping $\mathrm{src} \mapsto \mathrm{dst}$, $\neg\mathrm{src} \mapsto \neg\mathrm{dst}$, and fixing all other literals; extend it clausewise to $c \mapsto \mathrm{subst}(c)$ and define $\varphi[\mathrm{src} \mapsto \mathrm{dst}]$ as the set of non-tautological images $\{\mathrm{subst}(c) : c \in \varphi,\; \mathrm{subst}(c) \text{ not tautological}\}$. Clearly $|\varphi[\mathrm{src} \mapsto \mathrm{dst}]| \le |\varphi|$. For any assignment $\sigma$, define its pullback
+\[
+  \sigma^*_{\mathrm{src},\mathrm{dst}}(v) \;:=\;
+  \begin{cases}
+    \sigma(\mathrm{dst}.1) & \text{if } v = \mathrm{src}.1 \text{ and } \mathrm{src}.2 = \mathrm{dst}.2, \\
+    \neg\sigma(\mathrm{dst}.1) & \text{if } v = \mathrm{src}.1 \text{ and } \mathrm{src}.2 \ne \mathrm{dst}.2, \\
+    \sigma(v) & \text{if } v \ne \mathrm{src}.1.
+  \end{cases}
+\]
+
+\begin{lemma}[Unconditional Semantic Pullback]\label{lem:subst}
+For all literals $\mathrm{src}, \mathrm{dst}, l$, every assignment $\sigma$, and every 2-CNF $\varphi$:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $\mathrm{eval}(\sigma^*_{\mathrm{src},\mathrm{dst}}, l) = \mathrm{eval}(\sigma, \mathrm{subst}(\mathrm{src}, \mathrm{dst}, l))$;
+  \item if $\mathrm{eval}(\sigma, \mathrm{src}) = \mathrm{eval}(\sigma, \mathrm{dst})$, then $\sigma^*_{\mathrm{src},\mathrm{dst}} = \sigma$;
+  \item $\sigma \models \varphi[\mathrm{src} \mapsto \mathrm{dst}] \iff \sigma^*_{\mathrm{src},\mathrm{dst}} \models \varphi$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) and (b) follow immediately by checking the three cases $l = \mathrm{src}$, $l = \neg\mathrm{src}$, and $l.1 \ne \mathrm{src}.1$ (and $v = \mathrm{src}.1$ vs.\ $v \ne \mathrm{src}.1$). For (c), by (a) we have $\sigma \models \mathrm{subst}(c) \iff \sigma^*_{\mathrm{src},\mathrm{dst}} \models c$ for every clause $c \in \varphi$, and tautological $\mathrm{subst}(c)$ is automatically satisfied by every $\sigma$.
+\end{proof}
+
+\begin{lemma}[Positive Negative-Input Degree]\label{lem:posdeg}
+If $\mathrm{IsGenPEnc}_2(X, \theta)$ with $|X| \ge 2$ and $\theta$ contains no positive input literals, then $\degL_\theta(\neg x) \ge 1$ for every $x \in X$.
+\end{lemma}
+
+\begin{proof}
+If $\degL_\theta(\neg x) = 0$, then no clause of $\theta$ mentions variable $x$ at all. Pick $y \in X \setminus \{x\}$ and $\sigma \models \theta$ with $\sigma(y) = \top$ by~(P1); flipping $\sigma' := \sigma[x := \top]$ still satisfies $\theta$ and sets both $x$ and $y$ to $\top$, contradicting~(P2).
+\end{proof}
+
+\begin{lemma}[Step 2a: Single-Clause Collapse]\label{lem:2a}
+Let $\mathrm{IsGenPEnc}_2(X, \theta)$ with $|X| \ge 3$ and no positive input literals. If $x \in X$ satisfies $\degL_\theta(\neg x) = 1$, then there exists a 2-CNF formula $\theta'$ with $\mathrm{IsGenPEnc}_2(X, \theta')$ and $|\theta'| < |\theta|$.
+\end{lemma}
+
+\begin{proof}
+Let $c_0 = s(\neg x, w)$ be the unique clause of $\theta$ containing $\neg x$. First, $w \ne \neg x$, because by~(P1) there is $\sigma \models \theta$ with $\sigma(x) = \top$, which falsifies $s(\neg x, \neg x)$. Second, we claim the variable $w.1$ does not belong to $X$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $w = (y, \top)$ with $y \in X$, this contradicts the hypothesis that $\theta$ has no positive input literals.
+  \item If $w = (y, \bot)$ with $y \in X$, then $y \ne x$ (since $w \ne \neg x$). Because $|X| \ge 3$, choose $z \in X \setminus \{x, y\}$ and $\sigma \models \theta$ with $\sigma(z) = \top$ by~(P1). By~(P2) applied to $z \ne y$, $\sigma(y) = \bot$, so $\sigma \models w = \neg y$. Now flip $\sigma' := \sigma[x := \top]$: $\sigma'$ satisfies $c_0 = s(\neg x, \neg y)$ via $\neg y$, and satisfies every other clause $c \in \theta \setminus \{c_0\}$ because $x$ does not occur in $\theta \setminus \{c_0\}$ (no positive input literals and $c_0$ is the unique clause containing $\neg x$). Thus $\sigma' \models \theta$ with $\sigma'(x) = \sigma'(z) = \top$, contradicting~(P2).
+\end{itemize}
+Hence $w.1 \notin X$. Let $\theta_1 := \theta \setminus \{c_0\}$ (which does not mention variable $x$ at all) and $\theta' := \theta_1[w \mapsto (x, \top)]$. Then $|\theta'| \le |\theta_1| = |\theta| - 1 < |\theta|$.
+
+To verify~(P1) for $\theta'$: let $y \in X$ and pick $\sigma \models \theta$ with $\sigma(y) = \top$.
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $y = x$, then $\sigma \models c_0 = s(\neg x, w)$ and $\sigma(x) = \top$ force $\mathrm{eval}(\sigma, w) = \top = \mathrm{eval}(\sigma, (x, \top))$. By Lemma~\ref{lem:subst}(b)--(c), $\sigma^*_{w,(x,\top)} = \sigma \models \theta_1$, so $\sigma \models \theta'$.
+  \item If $y \ne x$, set $\sigma' := \sigma[x := \mathrm{eval}(\sigma, w)]$. Then $\sigma'(y) = \sigma(y) = \top$, and on every literal $u$ occurring in $\theta_1$ (hence $u.1 \ne x$), the pullback $(\sigma')^*_{w,(x,\top)}$ evaluates $w$ to $\sigma'(x) = \mathrm{eval}(\sigma, w)$ (hence agrees with $\sigma$ on variable $w.1$) and agrees with $\sigma$ on all other variables $\ne x, w.1$. Thus $(\sigma')^*_{w,(x,\top)} \models \theta_1$, so $\sigma' \models \theta'$ by Lemma~\ref{lem:subst}(c).
+\end{itemize}
+To verify~(P2) for $\theta'$: let $\sigma \models \theta'$, and set $\tilde{\sigma} := \sigma^*_{w,(x,\top)}$. By Lemma~\ref{lem:subst}(c), $\tilde{\sigma} \models \theta_1$. On $c_0 = s(\neg x, w)$, since $w.1 \notin X$ we have $x \ne w.1$, so $\tilde{\sigma}(x) = \sigma(x)$ while $\mathrm{eval}(\tilde{\sigma}, w) = \sigma(x)$ by Lemma~\ref{lem:subst}(a); hence $\tilde{\sigma}$ satisfies $s(\neg x, w)$ regardless of $\sigma(x)$. Therefore $\tilde{\sigma} \models \theta$. Since $w.1 \notin X$, $\tilde{\sigma}$ agrees with $\sigma$ on all of $X$, so (P2) for $\theta$ implies (P2) for $\theta'$.
+\end{proof}
+
+\begin{lemma}[Step 2b/2c: Input Deletion and Direct Input-Input Clause Elimination]\label{lem:2bc}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item \emph{(Input deletion)} If $\mathrm{IsGenPEnc}_2(X, \theta)$ has no positive input literals and $x \in X$, then $\theta' := \{c \in \theta : \neg x \notin c\}$ satisfies $\mathrm{IsGenPEnc}_2(X \setminus \{x\}, \theta')$, has no positive input literals, and obeys $|\theta'| + \degL_\theta(\neg x) = |\theta|$.
+  \item \emph{(Direct clause elimination)} Let $|X| = n \ge 4$, $\mathrm{IsMinimal}_2(X, \varphi)$, and suppose $\degL_\varphi(\neg z) = 2$ for every $z \in X$. If $s(\neg x, \neg y) \in \varphi$ for some distinct $x, y \in X$, then $P_2(n - 1) + 3 \le |\varphi|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Since $\theta' \subseteq \theta$, (P1) and absence of positive input literals are immediate, and the cardinality partition $|\theta'| + \degL_\theta(\neg x) = |\theta|$ is exact. For~(P2), any $\sigma \models \theta'$ extends to $\sigma' := \sigma[x := \bot] \models \theta$ (every deleted clause contains $\neg x$, and no clause of $\theta'$ mentions $x$); since $\sigma'$ agrees with $\sigma$ on $X \setminus \{x\}$, (P2) follows.
+
+(b) Apply (a) to $x \in X$, obtaining $\varphi_1 := \{c \in \varphi : \neg x \notin c\}$ on $X_1 := X \setminus \{x\}$ ($|X_1| = n - 1 \ge 3$) with $|\varphi_1| = |\varphi| - 2$ and no positive input literals. Among the two clauses of $\varphi$ containing $\neg y$, the unique clause also containing $\neg x$ is $s(\neg x, \neg y)$ (since $\neg x \ne \neg y$ uniquely determines an unordered pair containing both). Hence $\degL_{\varphi_1}(\neg y) = 2 - 1 = 1$. Applying Lemma~\ref{lem:2a} to $y \in X_1$ in $\varphi_1$ yields $\varphi_2$ with $\mathrm{IsGenPEnc}_2(X_1, \varphi_2)$ and $|\varphi_2| \le |\varphi_1| - 1 = |\varphi| - 3$, so $P_2(n - 1) \le |\varphi_2| \le |\varphi| - 3$.
+\end{proof}
+
+\subsection{Step 3: Auxiliary DAG Acyclicity and Davis--Putnam Degree Lower Bound}
+
+For a minimal encoding $\varphi$ on $X$ with no positive input literals, define the auxiliary-only subformula
+\[
+  \psi \;:=\; \{c \in \varphi : \forall x \in X,\; \neg x \notin c\}.
+\]
+
+\begin{lemma}[Step 3a: Acyclicity of $D(\psi)$]\label{lem:3a}
+If $\mathrm{IsMinimal}_2(X, \varphi)$ and $|X| \ge 2$, then $l \not\leadsto^+_\psi l$ for every literal $l$.
+\end{lemma}
+
+\begin{proof}
+Suppose $l \leadsto^+_\psi l$. If this is a single edge $l \to_\psi l$, then $s(\neg l, l) \in \psi \subseteq \varphi$, contradicting Proposition~\ref{prop:step1}(a). Otherwise, peel the last edge: $l \leadsto^+_\psi w$ and $w \to_\psi l$, i.e., $s(\neg w, l) \in \psi \subseteq \varphi$. If $w = l$, again $s(\neg l, l) \in \varphi$, contradiction. Thus $w \ne l$.
+
+First, $w.1 \notin X$: if $w = (x, \bot)$ with $x \in X$ then $\neg w = (x, \top) \in s(\neg w, l) \in \varphi$, contradicting Proposition~\ref{prop:step1}(e); if $w = (x, \top)$ with $x \in X$ then $\neg w = (x, \bot) \in s(\neg w, l) \in \psi$, contradicting the definition of $\psi$.
+Second, since $\psi \subseteq \varphi$, we have both $l \leadsto_\varphi w$ and $w \leadsto_\varphi l$. Hence $w \ne \neg l$ (otherwise $l \leadsto_\varphi \neg l$, contradicting Proposition~\ref{prop:step1}(d)), and since also $w \ne l$, we get $w.1 \ne l.1$.
+
+Set $\varphi' := \varphi[w \mapsto l]$. Under literal substitution $w \mapsto l$, we have $\mathrm{subst}(w, l, \neg w) = \neg l$ and $\mathrm{subst}(w, l, l) = l$ (because $l.1 \ne w.1$), so the clause $s(\neg w, l) \in \varphi$ maps to the tautology $s(\neg l, l)$ and is discarded by $\varphi'$. Therefore $|\varphi'| \le |\varphi \setminus \{s(\neg w, l)\}| = |\varphi| - 1 < |\varphi|$.
+For~(P1), every $\sigma \models \varphi$ satisfies $\mathrm{eval}(\sigma, w) = \mathrm{eval}(\sigma, l)$ (by soundness of $l \leadsto_\varphi w$ and $w \leadsto_\varphi l$), so Lemma~\ref{lem:subst}(b)--(c) yields $\sigma \models \varphi'$.
+For~(P2), any $\sigma \models \varphi'$ pulls back to $\sigma^*_{w, l} \models \varphi$ by Lemma~\ref{lem:subst}(c), which agrees with $\sigma$ on $X$ because $w.1 \notin X$. This contradicts minimality of $\varphi$.
+\end{proof}
+
+\begin{lemma}[Step 3b: Davis--Putnam Auxiliary Degree Lower Bound~\cite{DavisPutnam1960}]\label{lem:3b}
+Let $\mathrm{IsMinimal}_2(X, \varphi)$ with $|X| \ge 2$. For every literal $l$ with $l.1 \in \vars(\varphi) \setminus X$, we have $\degL_\varphi(l) \ge 2$.
+\end{lemma}
+
+\begin{proof}
+Partition $\varphi = P \sqcup Q \sqcup R$ into $P := \{c \in \varphi : l \in c\}$, $Q := \{c \in \varphi : \neg l \in c\}$, and $R := \{c \in \varphi : l \notin c \land \neg l \notin c\}$ (disjointness of $P$ and $Q$ holds because $s(l, \neg l) \notin \varphi$ by Proposition~\ref{prop:step1}(a)). Since $l.1 \in \vars(\varphi)$, we have $|P| + |Q| \ge 1$. Suppose for contradiction that $|P| = \degL_\varphi(l) \le 1$.
+
+\emph{Case 1: $|P| = 0$.} Then $|Q| \ge 1$, so $|R| < |\varphi|$. Since $R \subseteq \varphi$, (P1) holds for $R$. For~(P2), any $\sigma \models R$ extends to $\sigma' := \sigma[l.1 := \neg l.2]$: $\sigma'$ satisfies every clause of $Q$ (via $\neg l$) and agrees with $\sigma$ on $R$ (which does not mention $l.1$) and on $X$ (since $l.1 \notin X$), so $\sigma' \models \varphi$. This gives $\mathrm{IsGenPEnc}_2(X, R)$ with $|R| < |\varphi|$, contradicting minimality.
+
+\emph{Case 2: $|P| = 1$.} Write $P = \{c_0\}$ with $c_0 = s(l, u)$. Here $u.1 \ne l.1$ because neither $s(l, l)$ nor $s(l, \neg l)$ belongs to $\varphi$ (Proposition~\ref{prop:step1}(a),(c)). Form the resolution elimination formula
+\[
+  \varphi' \;:=\; R \;\cup\; \{s(u, v) : s(\neg l, v) \in Q\}.
+\]
+Then $|\varphi'| \le |R| + |Q| = |\varphi| - 1 < |\varphi|$.
+For~(P1), if $\sigma \models \varphi$, then $\sigma \models R$, and for each $s(\neg l, v) \in Q$, either $\sigma \not\models l$ (forcing $\sigma \models u$ from $c_0$) or $\sigma \models l$ (forcing $\sigma \models v$ from $s(\neg l, v)$); hence $\sigma \models \varphi'$.
+For~(P2), let $\sigma \models \varphi'$. We construct $\sigma' \models \varphi$ agreeing with $\sigma$ outside $l.1$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $\sigma \models u$, set $\sigma' := \sigma[l.1 := \neg l.2]$. Then $\sigma' \models c_0$ via $u$ (as $u.1 \ne l.1$), $\sigma' \models Q$ via $\neg l$, and $\sigma' \models R$.
+  \item If $\sigma \not\models u$, set $\sigma' := \sigma[l.1 := l.2]$. Then $\sigma' \models c_0$ via $l$, $\sigma' \models R$, and for every $s(\neg l, v) \in Q$, since $s(u, v) \in \varphi'$ and $\sigma \not\models u$, we have $\sigma \models v$; moreover $v.1 \ne l.1$ (otherwise $s(\neg l, v)$ would be a unit or tautology), so $\sigma' \models v$.
+\end{itemize}
+Because $l.1 \notin X$, $\sigma'$ agrees with $\sigma$ on $X$, establishing~(P2) for $\varphi'$ and contradicting minimality.
+\end{proof}
+
+\subsection{Steps 4 and 5: Source Deletion and Disjoint-Incidence Bound}
+
+Set $Y_{\mathrm{used}} := \vars(\varphi) \setminus X$, $\lit(Y_{\mathrm{used}}) := \{(y, \top), (y, \bot) : y \in Y_{\mathrm{used}}\}$, and let $S := \{l \in \lit(Y_{\mathrm{used}}) : \degL_\psi(l) = 0\}$ be the set of \emph{sources} of $D(\psi)$ (note that an edge $u \to_\psi w$ is a clause $s(\neg u, w) \in \psi$, so $\degL_\psi(w) = 0$ precisely means $w$ has in-degree $0$ in $D(\psi)$).
+
+\begin{lemma}[Reachability from Sources]\label{lem:source}
+If $\mathrm{IsMinimal}_2(X, \varphi)$ and $|X| \ge 2$, then for every $w \in \lit(Y_{\mathrm{used}})$ there exists $s \in S$ with $s \leadsto_\psi w$.
+\end{lemma}
+
+\begin{proof}
+First observe that if $a \to_\psi b$, i.e., $s(\neg a, b) \in \psi$, then $a \in \lit(Y_{\mathrm{used}})$: clearly $a.1 \in \vars(\varphi)$, and $a.1 \notin X$ because $\neg a \notin \{(x, \top), (x, \bot) : x \in X\}$ (Proposition~\ref{prop:step1}(e) and definition of $\psi$).
+We now prove the claim by induction on the strict ancestor count $k(w) := |\{z \in \lit(Y_{\mathrm{used}}) : z \leadsto^+_\psi w\}|$. If $\degL_\psi(w) = 0$, then $w \in S$ and $w \leadsto_\psi w$ trivially. Otherwise there is a clause $c = s(\neg u, w) \in \psi$, giving an edge $u \to_\psi w$ with $u \in \lit(Y_{\mathrm{used}})$. Every strict ancestor $z \leadsto^+_\psi u$ also satisfies $z \leadsto^+_\psi w$, while $u$ itself satisfies $u \leadsto^+_\psi w$ yet $u \not\leadsto^+_\psi u$ by acyclicity (Lemma~\ref{lem:3a}). Hence $k(u) < k(w)$. By the induction hypothesis, some $s \in S$ satisfies $s \leadsto_\psi u$, and appending $u \to_\psi w$ yields $s \leadsto_\psi w$.
+\end{proof}
+
+\begin{theorem}[Main Inductive Recurrence for $P_2(n)$]\label{thm:rec}
+For every integer $n \ge 4$, either
+\[
+  P_2(n - 1) + 3 \;\le\; P_2(n),
+\]
+or there exists an integer $d$ with $2 \le d \le \lfloor\sqrt{n}\rfloor$ such that
+\[
+  P_2(n - d) + 2d + 2 \;\le\; P_2(n).
+\]
+\end{theorem}
+
+\begin{proof}
+Fix a minimizer $(X, \varphi)$ with $|X| = n \ge 4$ and $|\varphi| = P_2(n)$ (Lemma~\ref{lem:bridge}(c)). By Proposition~\ref{prop:step1}, $\varphi$ has no tautologies, no forced literals, no unit clauses, and no positive input literals.
+If some $x \in X$ has $\degL_\varphi(\neg x) \ge 3$, Lemma~\ref{lem:2bc}(a) yields $P_2(n - 1) + 3 \le |\varphi| = P_2(n)$.
+Otherwise $\degL_\varphi(\neg x) \le 2$ for every $x \in X$. By Lemma~\ref{lem:posdeg}, $\degL_\varphi(\neg x) \ge 1$, and by Lemma~\ref{lem:2a} (since $n \ge 4 \ge 3$) minimality rules out $\degL_\varphi(\neg x) = 1$. Hence $\degL_\varphi(\neg x) = 2$ for every $x \in X$.
+If $s(\neg x, \neg y) \in \varphi$ for some distinct $x, y \in X$, Lemma~\ref{lem:2bc}(b) yields $P_2(n - 1) + 3 \le P_2(n)$.
+
+We are therefore in \emph{pure regular form}: every $x \in X$ satisfies $\degL_\varphi(\neg x) = 2$, and for every clause $s(\neg x, w) \in \varphi$ ($x \in X$), the partner $w$ must lie in $\lit(Y_{\mathrm{used}})$ (since $w = (y, \top)$ violates Proposition~\ref{prop:step1}(e), $w = \neg x$ violates no-unit, and $w = \neg y$ for $y \ne x$ violates no-direct-clause). Since $|X| = n \ge 4$, $\lit(Y_{\mathrm{used}})$ is nonempty, so by Lemma~\ref{lem:source} the source set $S$ is nonempty.
+
+For each $l \in \lit(Y_{\mathrm{used}})$, define its incident input set $X_l := \{x \in X : s(\neg x, l) \in \varphi\}$. For any source $l \in S$, no clause of $\psi$ contains $l$, so every clause of $\varphi$ containing $l$ contains $\neg x$ for some $x \in X$, and since $l.1 \notin X$ the map $x \mapsto s(\neg x, l)$ is a bijection $X_l \to \{c \in \varphi : l \in c\}$, giving $|X_l| = \degL_\varphi(l) \ge 2$ (by Lemma~\ref{lem:3b}).
+
+\medskip\noindent\textbf{Step 4 (Semantic source deletion).}
+Fix any $l \in S$. By Lemma~\ref{lem:3b}, both $|X_l| = \degL_\varphi(l) \ge 2$ and $\degL_\varphi(\neg l) \ge 2$. Define
+\[
+  D_1 := \{c \in \varphi : \exists x \in X_l,\; \neg x \in c\}, \qquad
+  D_2 := \{c \in \varphi : \neg l \in c\}, \qquad
+  \varphi' := \varphi \setminus (D_1 \cup D_2).
+\]
+First, $D_1$ and $D_2$ are disjoint: if $c \in D_1 \cap D_2$ contained $\neg x$ ($x \in X_l$) and $\neg l$, then $c = s(\neg x, \neg l) \in \varphi$ alongside $s(\neg x, l) \in \varphi$; picking $\sigma \models \varphi$ with $\sigma(x) = \top$ by~(P1) would force both $\sigma \models l$ and $\sigma \models \neg l$, impossible.
+Second, the sets $\{c \in \varphi : \neg x \in c\}$ for $x \in X_l$ are pairwise disjoint (no direct input-input clauses) and each has size $2$, so $|D_1| = 2|X_l|$. Since $|D_2| = \degL_\varphi(\neg l) \ge 2$, we obtain
+\[
+  |\varphi'| + 2|X_l| + 2 \;\le\; |\varphi'| + |D_1| + |D_2| \;=\; |\varphi|.
+\]
+We claim $\mathrm{IsGenPEnc}_2(X \setminus X_l, \varphi')$. Condition~(P1) is immediate because $\varphi' \subseteq \varphi$. For~(P2), let $\sigma \models \varphi'$ and define
+\[
+  \sigma'(v) \;:=\;
+  \begin{cases}
+    \bot & \text{if } v \in X_l, \\
+    \neg l.2 & \text{if } v = l.1, \\
+    \sigma(v) & \text{otherwise.}
+  \end{cases}
+\]
+Note that $l.1 \notin X \supseteq X_l$. Every clause in $D_1$ is satisfied by $\sigma'$ (via $\neg x$ for some $x \in X_l$), and every clause in $D_2$ is satisfied by $\sigma'$ (via $\neg l$). For any $c \in \varphi'$, we first check that $l \notin c$: since $l \in S$, we have $l \notin c$ for all $c \in \psi$, and any $c \in \varphi \setminus \psi$ containing $l$ has the form $s(\neg x, l)$ with $x \in X_l$, which lies in $D_1$. Thus $c$ contains neither $l$ nor $\neg l$, nor $\neg x$ for $x \in X_l$, nor $(x, \top)$ for $x \in X$ (Proposition~\ref{prop:step1}(e)). Hence $\sigma'$ agrees with $\sigma$ on every literal of $c$, so $\sigma' \models c$. Therefore $\sigma' \models \varphi$, and since $\sigma'$ agrees with $\sigma$ on $X \setminus X_l$, (P2) follows. Consequently,
+\begin{equation}\label{eq:src-del}
+  P_2\bigl(n - |X_l|\bigr) + 2|X_l| + 2 \;\le\; |\varphi'| + 2|X_l| + 2 \;\le\; |\varphi| \;=\; P_2(n).
+\end{equation}
+
+\medskip\noindent\textbf{Step 5 (Disjoint-incidence source-degree bound).}
+Choose a source $v \in S$ minimizing $|X_v|$ over the nonempty finite set $S$, and let $d := |X_v| \ge 2$. Each $x \in X_v$ has $\degL_\varphi(\neg x) = 2$ and is incident to $s(\neg x, v) \in \varphi$, so $x$ has a unique second clause $s(\neg x, w(x)) \in \varphi$ with $w(x) \in \lit(Y_{\mathrm{used}})$ and $w(x) \ne v$.
+
+We claim that for all distinct $x_1, x_2 \in X_v$,
+\begin{equation}\label{eq:w-reach}
+  w(x_1) \;\leadsto_\psi\; \neg w(x_2).
+\end{equation}
+Indeed, by Proposition~\ref{prop:step1}(d), take a shortest path $x_1 = e_0 \to_\varphi e_1 \to_\varphi \dots \to_\varphi e_m = \neg x_2$ in $D(\varphi)$. Clearly $m \ge 1$ ($x_1 \ne \neg x_2$), and $m \ge 2$ because $m = 1$ would mean $s(\neg x_1, \neg x_2) \in \varphi$, violating pure regular form. Let $z := e_1$ and $z' := e_{m-1}$.
+For every internal vertex $e_j$ ($1 \le j \le m - 1$), its variable does not lie in $X$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $e_j = (y, \bot)$ with $y \in X$: $y = x_2$ contradicts minimality of $m$, while $y \ne x_2$ gives $\neg y \leadsto_\varphi \neg x_2$, hence $x_2 \leadsto_\varphi y$ by contraposition, and combining with $y \leadsto_\varphi \neg x_2$ (Proposition~\ref{prop:step1}(d)) gives $x_2 \leadsto_\varphi \neg x_2$, contradiction.
+  \item If $e_j = (y, \top)$ with $y \in X$: $y = x_1$ contradicts minimality of $m$, while $y \ne x_1$ gives $x_1 \leadsto_\varphi y \leadsto_\varphi \neg x_1$, contradiction.
+\end{itemize}
+Therefore every internal edge $e_j \to_\varphi e_{j+1}$ ($1 \le j \le m - 2$) has neither endpoint in $\lit(X)$ and hence belongs to $\psi$, giving $z \leadsto_\psi z'$ (and thus $z \leadsto_\varphi z'$). Since $x_1 \to_\varphi z$ means $s(\neg x_1, z) \in \varphi$, we have $z \in \{v, w(x_1)\}$; similarly $z' \to_\varphi \neg x_2$ means $s(\neg x_2, \neg z') \in \varphi$, so $\neg z' \in \{v, w(x_2)\}$. We rule out three of the four combinations:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item $z = v$ and $\neg z' = v$: gives $v \leadsto_\varphi \neg v$, contradicting Proposition~\ref{prop:step1}(d).
+  \item $z = v$ and $\neg z' = w(x_2)$: gives $v \leadsto_\varphi \neg w(x_2)$; picking $\sigma \models \varphi$ with $\sigma(x_2) = \top$ by~(P1), the two clauses $s(\neg x_2, v)$ and $s(\neg x_2, w(x_2))$ force both $\sigma \models v$ and $\sigma \models w(x_2)$, yet $v \leadsto_\varphi \neg w(x_2)$ forces $\sigma \models \neg w(x_2)$, contradiction.
+  \item $z = w(x_1)$ and $\neg z' = v$: gives $w(x_1) \leadsto_\varphi \neg v$, contradicting~(P1) for $x_1$ symmetrically.
+\end{itemize}
+Thus $z = w(x_1)$ and $z' = \neg w(x_2)$, proving~\eqref{eq:w-reach}.
+
+Now, by Lemma~\ref{lem:source}, for each $x \in X_v$ choose a source $s(x) \in S$ with $s(x) \leadsto_\psi w(x)$. For any distinct $x_1, x_2 \in X_v$, combining $s(x_1) \leadsto_\psi w(x_1)$, \eqref{eq:w-reach}, and contraposition $\neg w(x_2) \leadsto_\psi \neg s(x_2)$ yields
+\begin{equation}\label{eq:s-reach}
+  s(x_1) \;\leadsto_\varphi\; \neg s(x_2).
+\end{equation}
+From~\eqref{eq:s-reach} we deduce two immediate consequences:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Injectivity:} If $s(x_1) = s(x_2)$ for $x_1 \ne x_2$, then $s(x_2) \leadsto_\varphi \neg s(x_2)$, contradicting Proposition~\ref{prop:step1}(d). Hence $I_v := \{s(x) : x \in X_v\} \subseteq S$ has cardinality $|I_v| = |X_v| = d$.
+  \item \emph{Pairwise disjointness of $\{X_u : u \in I_v\}$:} Suppose $z \in X_{s(x_1)} \cap X_{s(x_2)}$ for $s(x_1) \ne s(x_2)$. Pick $\sigma \models \varphi$ with $\sigma(z) = \top$ by~(P1). Then $s(\neg z, s(x_1)), s(\neg z, s(x_2)) \in \varphi$ force $\sigma \models s(x_1)$ and $\sigma \models s(x_2)$, whereas~\eqref{eq:s-reach} forces $\sigma \models \neg s(x_2)$, contradiction.
+\end{enumerate}
+Since $|X_u| \ge |X_v| = d$ for every $u \in I_v \subseteq S$ by minimality of $v$, we obtain
+\[
+  d^2 \;=\; |I_v| \cdot d \;\le\; \sum_{u \in I_v} |X_u| \;=\; \Bigl|\bigsqcup_{u \in I_v} X_u\Bigr| \;\le\; |X| \;=\; n.
+\]
+Hence $2 \le d \le \lfloor\sqrt{n}\rfloor$, and~\eqref{eq:src-del} applied to $l = v$ gives $P_2(n - d) + 2d + 2 \le P_2(n)$.
+\end{proof}
+
+\section{Exact Integer Potential, Lower Bound, and Two-Sided Limit $= 4$}\label{sec:potential}
+
+This section corresponds to \texttt{TwoCnfAmo/Potential.lean}.
+
+\begin{lemma}[Exact Small-$n$ Base Cases]\label{lem:base}
+$P_2(1) \ge 0$, $P_2(2) \ge 1$, and $P_2(3) \ge 3$.
+\end{lemma}
+
+\begin{proof}
+$P_2(1) \ge 0$ is trivial. If $P_2(2) = 0$, a minimizer $(X, \emptyset)$ on $|X| = 2$ is satisfied by the all-true assignment $\sigma \equiv \top$, violating~(P2); hence $P_2(2) \ge 1$.
+For $n = 3$, let $(X, \varphi)$ be a minimizer with $|X| = 3$ and $|\varphi| = P_2(3)$, and suppose for contradiction that $|\varphi| \le 2$. By Proposition~\ref{prop:step1}(e), $\varphi$ has no positive input literals. Each 2-clause contains at most $2$ negative input literals, so double counting gives
+\[
+  \sum_{x \in X} \degL_\varphi(\neg x) \;\le\; 2|\varphi| \;\le\; 4.
+\]
+Since $|X| = 3$, some $x \in X$ has $\degL_\varphi(\neg x) \le 1$; by Lemma~\ref{lem:posdeg}, $\degL_\varphi(\neg x) = 1$. A single application of Lemma~\ref{lem:2a} produces $\varphi'$ with $\mathrm{IsGenPEnc}_2(X, \varphi')$ and $|\varphi'| < |\varphi|$, contradicting minimality. Hence $P_2(3) \ge 3$.
+\end{proof}
+
+\begin{lemma}[Exact Transition and Quadratic Properties of $\potH(n)$]\label{lem:potH}
+Let $\potH(n)$ be as in Definition~\ref{def:potH}. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
+  \item $\potH(1) = 3$, $\potH(2) = 5$, $\potH(3) = 6$, $\potH(4) = 7$.
+  \item \emph{(Monotonicity)} $\potH(a) \le \potH(b)$ for all $1 \le a \le b$.
+  \item \emph{(Unit step)} $\potH(n) \le \potH(n - 1) + 1$ for all $n \ge 4$.
+  \item \emph{(Square-root and general step)} $\potH(n) \le \potH(n - d) + 2$ for all $n \ge 4$ and all $d \le \lfloor\sqrt{n}\rfloor$.
+  \item \emph{(Strict quadratic lower bound)} $16n < (\potH(n) + 3)^2$ for all $n \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Direct substitution with $\lfloor\sqrt{1}\rfloor = \lfloor\sqrt{2}\rfloor = \lfloor\sqrt{3}\rfloor = 1$ and $\lfloor\sqrt{4}\rfloor = 2$.
+
+(b) It suffices to check $\potH(m) \le \potH(m + 1)$ for $m \ge 1$. Let $k = \lfloor\sqrt{m}\rfloor \ge 1$. If $m + 1 = (k+1)^2$, then $m = k^2 + 2k > k^2 + k$, so $\potH(m) = 4k + 2 < 4(k+1) - 1 = 4k + 3 = \potH(m+1)$. Otherwise $\lfloor\sqrt{m+1}\rfloor = k$, and $\potH$ is nondecreasing across the four subintervals $\{k^2\}$, $(k^2, k^2+k)$, $\{k^2+k\}$, $(k^2+k, (k+1)^2)$ with values $4k-1, 4k, 4k+1, 4k+2$.
+
+(c) Write $n = m + 1$ with $m \ge 3$. At $m = 3$, $\potH(4) = 7 = \potH(3) + 1$. For $m \ge 4$, $k = \lfloor\sqrt{m}\rfloor \ge 2$. If $m + 1 = (k+1)^2$, then $m = k^2 + 2k > k^2 + k$, so $\potH(m+1) = 4k + 3 = (4k + 2) + 1 = \potH(m) + 1$. Otherwise $\lfloor\sqrt{m+1}\rfloor = k$: since $k \ge 2$, the open interval $(k^2, k^2+k)$ is nonempty, so incrementing $m$ by $1$ advances through at most one adjacent subinterval, increasing $\potH$ by at most $1$.
+
+(d) First take $d = k := \lfloor\sqrt{n}\rfloor \ge 2$ (since $n \ge 4$, and $k \le k^2 \le n$, indeed $n - k \ge k^2 - k \ge 2 \ge 1$). Examine the four regimes of $n \in [k^2, (k+1)^2)$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item $n = k^2$: $n - k = (k-1)^2 + (k-1)$, so $\lfloor\sqrt{n-k}\rfloor = k - 1$ and $\potH(n - k) = 4(k-1) + 1 = 4k - 3 = \potH(n) - 2$.
+  \item $k^2 < n < k^2 + k$: $(k-1)^2 + (k-1) < n - k < k^2$, so $\lfloor\sqrt{n-k}\rfloor = k - 1$ and $\potH(n - k) = 4(k-1) + 2 = 4k - 2 = \potH(n) - 2$.
+  \item $n = k^2 + k$: $n - k = k^2$, so $\lfloor\sqrt{n-k}\rfloor = k$ and $\potH(n - k) = 4k - 1 = \potH(n) - 2$.
+  \item $k^2 + k < n < (k+1)^2$: $k^2 < n - k < k^2 + k + 1$, so $\lfloor\sqrt{n-k}\rfloor = k$ and $\potH(n - k) \ge 4k = \potH(n) - 2$.
+\end{itemize}
+Thus $\potH(n) \le \potH(n - k) + 2$. For any $d \le k$, we have $1 \le n - k \le n - d$, so monotonicity~(b) gives $\potH(n) \le \potH(n - k) + 2 \le \potH(n - d) + 2$.
+
+(e) Let $k = \lfloor\sqrt{n}\rfloor \ge 1$, so $n \le k^2 + 2k$. Checking all four regimes:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item $n = k^2$: $(\potH(n)+3)^2 = (4k+2)^2 = 16k^2 + 16k + 4 > 16k^2 = 16n$.
+  \item $k^2 < n < k^2 + k$: $n \le k^2 + k - 1$, so $(\potH(n)+3)^2 = (4k+3)^2 = 16k^2 + 24k + 9 > 16(k^2 + k - 1) \ge 16n$.
+  \item $n = k^2 + k$: $(\potH(n)+3)^2 = (4k+4)^2 = 16k^2 + 32k + 16 > 16(k^2 + k) = 16n$.
+  \item $k^2 + k < n \le k^2 + 2k$: $(\potH(n)+3)^2 = (4k+5)^2 = 16k^2 + 40k + 25 > 16(k^2 + 2k) \ge 16n$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+We prove $2n + \potH(n) \le P_2(n) + 9$ for all $n \ge 1$ by strong induction on $n$.
+For $n \in \{1, 2, 3\}$, Lemma~\ref{lem:base} and Lemma~\ref{lem:potH}(a) give:
+\begin{align*}
+  n = 1:\quad 2(1) + 3 &= 5 \le 0 + 9 \le P_2(1) + 9, \\
+  n = 2:\quad 2(2) + 5 &= 9 \le 1 + 9 \le P_2(2) + 9, \\
+  n = 3:\quad 2(3) + 6 &= 12 \le 3 + 9 \le P_2(3) + 9.
+\end{align*}
+For $n \ge 4$, apply Theorem~\ref{thm:rec}:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $P_2(n - 1) + 3 \le P_2(n)$, the induction hypothesis at $n - 1 \ge 3$ and Lemma~\ref{lem:potH}(c) yield
+  \[
+    2n + \potH(n) \;\le\; 2(n - 1) + \potH(n - 1) + 3 \;\le\; P_2(n - 1) + 9 + 3 \;\le\; P_2(n) + 9.
+  \]
+  \item If $P_2(n - d) + 2d + 2 \le P_2(n)$ with $2 \le d \le \lfloor\sqrt{n}\rfloor$, then $1 \le n - d < n$ (since $\lfloor\sqrt{n}\rfloor < n$ for $n \ge 4$), so the induction hypothesis at $n - d$ and Lemma~\ref{lem:potH}(d) yield
+  \[
+    2n + \potH(n) \;\le\; 2(n - d) + \potH(n - d) + 2d + 2 \;\le\; P_2(n - d) + 9 + 2d + 2 \;\le\; P_2(n) + 9.
+  \]
+\end{itemize}
+Thus $2n + \potH(n) \le P_2(n) + 9$ holds for all $n \ge 1$. Since $\potH(n) \ge 3$, we have $2n \le P_2(n) + 6 \le P_2(n) + 12$ and $\potH(n) + 3 \le P_2(n) + 12 - 2n$. Squaring and invoking Lemma~\ref{lem:potH}(e) gives
+\[
+  16n \;<\; (\potH(n) + 3)^2 \;\le\; \bigl(P_2(n) + 12 - 2n\bigr)^2.
+\]
+Taking nonnegative real square roots yields $4\sqrt{n} < P_2(n) + 12 - 2n$, i.e., $P_2(n) > 2n + 4\sqrt{n} - 12$. The statement for any width-$\le 2$ CNF encoding $\varphi$ of $\AMO(X)$ follows immediately from $P_2(n) \le |\varphi|$ (Lemma~\ref{lem:bridge}(a)--(b)).
+\end{proof}
+
+\subsection{Non-Recursive 2-Level Chen Product Encoding and Exact Limit $= 4$}
+
+To establish the matching upper bound without recursive variable management, we formalize a 2-level non-recursive Chen product encoding $\CPE(n)$ using disjoint tagged variable blocks $\mathrm{tag}(t, k) := 16k + t$ ($0 \le t \le 10$).
+
+For any tags $t_x, t_s$ and $m \in \N$, define the subtraction-free Sinz sequential counter 2-CNF $\mathrm{sinz}_2(t_x, t_s, m)$ to be $\emptyset$ for $m \le 1$, and for $m \ge 2$:
+\[
+  \bigl\{s(\neg x_0, s_0),\; s(\neg x_{m-1}, \neg s_{m-2})\bigr\}
+  \;\cup\;
+  \bigcup_{i=1}^{m-2} \bigl\{s(\neg x_i, s_i),\; s(\neg s_{i-1}, s_i),\; s(\neg x_i, \neg s_{i-1})\bigr\},
+\]
+where $x_i := \mathrm{tag}(t_x, i)$ and $s_i := \mathrm{tag}(t_s, i)$. Clearly $|\mathrm{sinz}_2(t_x, t_s, m)| \le 2 + 3(m - 2) \le 3m$ unconditionally for all $m \in \N$. For any $r \in \N$, setting $x_k = [k = r]$ and $s_k = [r \le k]$ satisfies $\mathrm{sinz}_2$ (and setting all variables to $\bot$ also satisfies every clause). Conversely, if $\sigma \models \mathrm{sinz}_2$ with $\sigma(x_i) = \sigma(x_j) = \top$ for $0 \le i < j < m$, induction on $k \in [i, j - 1]$ forces $\sigma(s_k) = \top$, contradicting $s(\neg x_j, \neg s_{j-1})$.
+
+For tags $t_x, t_r, t_c$ and dimensions $n, q \ge 1$, define the grid formula
+\[
+  \mathrm{grid}_2(t_x, t_r, t_c, n, q) \;:=\; \bigcup_{i=0}^{n-1} \bigl\{s(\neg x_i, r_{\lfloor i/q \rfloor}),\; s(\neg x_i, c_{i \bmod q})\bigr\},
+\]
+which has at most $2n$ clauses, is satisfied by $x_k = [k = r_0]$, $r_k = [k = \lfloor r_0/q \rfloor]$, $c_k = [k = r_0 \bmod q]$ (and by the all-false assignment), and enforces $\sigma(x_i) = \top \implies \sigma(r_{\lfloor i/q \rfloor}) = \sigma(c_{i \bmod q}) = \top$.
+
+Now set $s := \lfloor\sqrt{n}\rfloor + 1$ and $w := \lfloor\sqrt{s}\rfloor + 1$ (so $n < s^2$ and $s < w^2$), and define on inputs $X = \{\mathrm{tag}(0, i) : 0 \le i < n\}$:
+\begin{align*}
+  \CPE(n) \;:=\; &\mathrm{grid}_2(0, 1, 2, n, s) \\
+  &\cup\; \mathrm{grid}_2(1, 3, 4, s, w) \cup \mathrm{sinz}_2(3, 5, w) \cup \mathrm{sinz}_2(4, 6, w) \\
+  &\cup\; \mathrm{grid}_2(2, 7, 8, s, w) \cup \mathrm{sinz}_2(7, 9, w) \cup \mathrm{sinz}_2(8, 10, w).
+\end{align*}
+
+\begin{proof}[Proof of Theorem~\ref{thm:limit}]
+Summing the clause bounds of the seven disjointly tagged components yields
+\[
+  |\CPE(n)| \;\le\; 2n + 2s + 3w + 3w + 2s + 3w + 3w \;=\; 2n + 4s + 12w
+  \;=\; 2n + 4\lfloor\sqrt{n}\rfloor + 12\bigl\lfloor\sqrt{\lfloor\sqrt{n}\rfloor + 1}\bigr\rfloor + 16.
+\]
+For~(P1) at input $x_i = \mathrm{tag}(0, i)$ ($0 \le i < n$), set $r = \lfloor i/s \rfloor$, $c = i \bmod s$, and assign the 11 tag classes to the exact indicator / prefix-indicator values for $i$, $r$, $c$, $\lfloor r/w \rfloor$, $r \bmod w$, $\lfloor c/w \rfloor$, $c \bmod w$; all seven subformulas are satisfied and $\sigma(x_i) = \top$. (Lean proves \texttt{cpe2\_isGenPEnc2} directly, which suffices for $P_2(n) \le |\CPE(n)|$; moreover, every clause of $\CPE(n)$ contains a negative literal, so $\sigma \equiv \bot$ immediately satisfies $\CPE(n)$, making it an $\AMO$ encoding as well.)
+For~(P2), suppose $\sigma \models \CPE(n)$ has $\sigma(x_i) = \sigma(x_j) = \top$ for $i \ne j < n$. Then either $\lfloor i/s \rfloor \ne \lfloor j/s \rfloor$ (both $< s$ since $n < s^2$) or $i \bmod s \ne j \bmod s$ (both $< s$). In either case, two distinct indices $a \ne b < s$ in tag~1 or tag~2 are simultaneously true; splitting once more by $\lfloor \cdot / w \rfloor$ and $\cdot \bmod w$ (both $< w$ since $s < w^2$) triggers two distinct true indices in one of the four $\mathrm{sinz}_2$ counters, a contradiction. Hence $P_2(n) \le |\CPE(n)|$.
+
+For the exact limit, fix $\varepsilon > 0$, choose $M \in \N$ with $M > 40/\varepsilon$, and take any $n \ge \max(1, M^4 + 1)$. Write $q := n^{1/4} > M$, so $q \ge 1$, $q^2 = \sqrt{n}$, and $40/q < \varepsilon$. Since $\lfloor\sqrt{n}\rfloor \le \sqrt{n}$ and $\lfloor\sqrt{\lfloor\sqrt{n}\rfloor + 1}\rfloor^2 \le \sqrt{n} + 1 \le 4\sqrt{n} = (2q)^2$, we have $\lfloor\sqrt{\lfloor\sqrt{n}\rfloor + 1}\rfloor \le 2q$, and therefore
+\[
+  P_2(n) - 2n \;\le\; 4\sqrt{n} + 12(2q) + 16 \;\le\; 4\sqrt{n} + 40q.
+\]
+On the other hand, Theorem~\ref{thm:lower} gives $P_2(n) - 2n > 4\sqrt{n} - 12 \ge 4\sqrt{n} - 40q$. Dividing by $\sqrt{n} = q^2 > 0$ yields
+\[
+  \left|\frac{P_2(n) - 2n}{\sqrt{n}} - 4\right| \;\le\; \frac{40}{q} \;<\; \varepsilon. \qedhere
+\]
+\end{proof}
+
+\section{Non-Recursive Input-PC 3-CNF Separation (KSV 2019 Question 7.1)}\label{sec:sep}
+
+This section corresponds to \texttt{TwoCnfAmo/Separation.lean}.
+
+\subsection{Input-PC Characterization and Non-Recursive Gadgets}
+
+\begin{proposition}[Input-PC Characterization for $\AMO$ Encodings]\label{prop:pc-char}
+Let $\varphi$ be a CNF formula satisfying $\mathrm{IsAmoEnc}(X, \varphi)$ and the pairwise unit-propagation property
+\[
+  \forall x, y \in X,\quad x \ne y \;\Longrightarrow\; \varphi \land \{x\} \vdash_1 \neg y.
+\]
+Then $\varphi$ is input propagation complete on $X$ (verbatim Definition~\ref{def:pc}).
+\end{proposition}
+
+\begin{proof}
+Let $A \subseteq \lit(X)$ be finite and $l \in \lit(X)$ satisfy $\varphi \land A \models l$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item If both $(v, \top) \in A$ and $(v, \bot) \in A$ for some $v$, then $\varphi \land A \vdash_1 \bot$ immediately.
+  \item Assume no variable appears with both polarities in $A$, and suppose $(x, \top) \in A$ for some $x \in X$.
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item If a second positive literal $(y, \top) \in A$ ($y \ne x$) exists, then by monotonicity of unit propagation $\varphi \land A \vdash_1 \neg y$ alongside assumption $(y, \top) \in A$, giving $\varphi \land A \vdash_1 \bot$.
+    \item Otherwise $(x, \top)$ is the unique positive literal in $A$. The indicator $\tau_x(v) := [v = x]$ satisfies $\AMO(X, \tau_x)$, so $\mathrm{IsAmoEnc}(X, \varphi)$ yields an extension $\sigma \models \varphi$ agreeing with $\tau_x$ on $X$. Every literal in $A$ is satisfied by $\sigma$ (since $(x, \bot) \notin A$ by consistency), so entailment forces $\sigma \models l$, i.e., $\tau_x \models l$. Write $l = (v, b)$. If $v = x$, then $b = \top$ and $l = (x, \top) \in A$, so $\varphi \land A \vdash_1 l$. If $v \ne x$, then $b = \bot$, and by hypothesis $\varphi \land \{x\} \vdash_1 \neg v = l$, hence $\varphi \land A \vdash_1 l$.
+  \end{itemize}
+  \item Finally, suppose $A$ contains no positive literals. The all-false assignment satisfies $\AMO(X)$, so its extension $\sigma_0 \models \varphi$ satisfies $A$; entailment gives $\sigma_0 \models l$, forcing $l = (v, \bot)$ for some $v \in X$. We claim $(v, \bot) \in A$ (hence $\varphi \land A \vdash_1 l$): otherwise the extension $\sigma_v \models \varphi$ of $\tau_v(u) := [u = v]$ satisfies every negative literal in $A$ (since $v$ is not negated in $A$) yet falsifies $l = (v, \bot)$, contradicting $\varphi \land A \models l$. \qedhere
+\end{enumerate}
+\end{proof}
+
+We now assemble three non-recursive CNF gadgets, all with width $\le 3$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=3pt]
+  \item \textbf{Sinz $\AMOI(s, z)$ ($s \ge 1$):} On inputs $x_0,\dots,x_{s-1}$, auxiliaries $a_0,\dots,a_{s-2}$, and indicator $a_{s-1} := z$, let $\mathrm{sinzAmoi}(x, a, z, s)$ consist of $\{\neg x_0, a_0\}$ and, for $1 \le i < s$, the three binary clauses $\{\neg x_i, a_i\}$, $\{\neg a_{i-1}, a_i\}$, and $\{\neg x_i, \neg a_{i-1}\}$.
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item \emph{Size and width:} at most $1 + 3(s - 1) = 3s - 2$ binary clauses (requires $s \ge 1$).
+    \item \emph{Satisfaction:} satisfied both by the all-false assignment and, for any $r < s$, by $x_k = [k = r]$, $a_k = [r \le k]$, $z = \top$.
+    \item \emph{Unit propagation:} If $x_i = \top$, forward chaining along $\{\neg x_i, a_i\}$ and $\{\neg a_{k-1}, a_k\}$ derives $a_k = \top$ for all $i \le k < s$, in particular $z = a_{s-1} = \top$, and for $j > i$ the clause $\{\neg x_j, \neg a_{j-1}\}$ derives $\neg x_j$. For $j < i$, $\{\neg x_i, \neg a_{i-1}\}$ derives $\neg a_{i-1}$, backward chaining along $\{\neg a_{t}, a_{t+1}\}$ derives $\neg a_t$ for all $t \le i - 1$, and $\{\neg x_j, a_j\}$ derives $\neg x_j$. Similarly, if $\neg z = \neg a_{s-1}$ is derived, backward chaining derives $\neg a_t$ and hence $\neg x_t$ for all $t < s$.
+  \end{itemize}
+  \item \textbf{Sinz $\AMO(s)$ ($s \ge 2$):} On $x_0,\dots,x_{s-1}$ and $b_0,\dots,b_{s-2}$, let $\mathrm{sinzAmo}(x, b, s)$ consist of $\{\neg x_0, b_0\}$, $\{\neg x_{s-1}, \neg b_{s-2}\}$, and, for $1 \le i < s - 1$, the three binary clauses $\{\neg x_i, b_i\}$, $\{\neg b_{i-1}, b_i\}$, $\{\neg x_i, \neg b_{i-1}\}$.
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item \emph{Size and width:} at most $2 + 3(s - 2) = 3s - 4$ binary clauses ($s \ge 2$).
+    \item \emph{Satisfaction \& UP:} satisfied by all-false and by $x_k = [k = r]$, $b_k = [r \le k]$ ($r < s$). The same forward/backward chaining proves $x_i = \top \vdash_1 \neg x_j$ for all $i \ne j < s$.
+  \end{itemize}
+  \item \textbf{Sinz $\mathsf{AtMost}_2(p)$ ($p \ge 3$):} On indicators $z_0,\dots,z_{p-1}$ with counter variables $s^{(1)}_0,\dots,s^{(1)}_{p-2}$ (at least $1$) and $s^{(2)}_0,\dots,s^{(2)}_{p-3}$ (at least $2$), let $\mathrm{sinzAM}_2(z, s^{(1)}, s^{(2)}, p)$ consist of:
+  \begin{align*}
+    &\{\neg z_0, s^{(1)}_0\},\; \{\neg z_{p-1}, \neg s^{(2)}_{p-3}\}, \\
+    &\{\neg z_i, s^{(1)}_i\},\; \{\neg s^{(1)}_{i-1}, s^{(1)}_i\},\; \{\neg z_i, \neg s^{(1)}_{i-1}, s^{(2)}_{i-1}\} && (1 \le i < p - 1), \\
+    &\{\neg s^{(2)}_{i-2}, s^{(2)}_{i-1}\},\; \{\neg z_i, \neg s^{(2)}_{i-2}\} && (2 \le i < p - 1).
+  \end{align*}
+  \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+    \item \emph{Size and width:} at most $2 + 3(p - 2) + 2(p - 3) = 5p - 10$ clauses, every clause of width $\le 3$.
+    \item \emph{Satisfaction:} satisfied by all-false, and for any $0 \le a < b < p$, by $z_k = [k \in \{a, b\}]$, $s^{(1)}_k = [a \le k]$, $s^{(2)}_k = [b - 1 \le k]$.
+    \item \emph{3-Case Unit Propagation:} Suppose $z_a = \top$ and $z_b = \top$ with $0 \le a < b < p$, and let $c \in \{0,\dots,p-1\} \setminus \{a, b\}$. Observe first that whenever $b \ge 2$, $\{\neg z_b, \neg s^{(2)}_{b-2}\}$ (or $\{\neg z_{p-1}, \neg s^{(2)}_{p-3}\}$ if $b = p - 1$) derives $\neg s^{(2)}_{b-2}$.
+    \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+      \item \emph{Case 1 ($a < b < c$):} Forward chaining along $s^{(1)}$ from $z_a$ derives $s^{(1)}_{b-1}$; the ternary clause $\{\neg z_b, \neg s^{(1)}_{b-1}, s^{(2)}_{b-1}\}$ then derives $s^{(2)}_{b-1}$; forward chaining along $s^{(2)}$ derives $s^{(2)}_{c-2}$; finally $\{\neg z_c, \neg s^{(2)}_{c-2}\}$ derives $\neg z_c$.
+      \item \emph{Case 2 ($a < c < b$):} Here $b \ge 2$, so $\neg s^{(2)}_{b-2}$ propagates backward along $s^{(2)}$ to $\neg s^{(2)}_{c-1}$, while $z_a$ propagates forward along $s^{(1)}$ to $s^{(1)}_{c-1}$. The ternary clause $\{\neg z_c, \neg s^{(1)}_{c-1}, s^{(2)}_{c-1}\}$ then becomes unit and derives $\neg z_c$.
+      \item \emph{Case 3 ($c < a < b$):} Here $1 \le a < b$, so $b \ge 2$, and $\neg s^{(2)}_{b-2}$ propagates backward to $\neg s^{(2)}_{a-1}$. Combined with $z_a$, the ternary clause $\{\neg z_a, \neg s^{(1)}_{a-1}, s^{(2)}_{a-1}\}$ derives $\neg s^{(1)}_{a-1}$, which propagates backward along $s^{(1)}$ to $\neg s^{(1)}_c$; finally $\{\neg z_c, s^{(1)}_c\}$ derives $\neg z_c$.
+    \end{itemize}
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Construction of $\MEA(n)$ and Proof of Theorem~\ref{thm:sep}}
+
+Given $n \ge 1$, set
+\[
+  k := \lceil n^{1/6} \rceil \ge 1, \quad
+  p := k + 2 \ge 3, \quad
+  m_e := \binom{p}{2} = \frac{p(p-1)}{2} \ge 3, \quad
+  q := \left\lfloor \sqrt{\frac{n}{m_e}} \right\rfloor + 1 \ge 1.
+\]
+Since $\lfloor n/m_e \rfloor < q^2$, Euclidean division gives $n = m_e \lfloor n/m_e \rfloor + (n \bmod m_e) \le m_e(q^2 - 1) + (m_e - 1) < m_e q^2$. Thus the complete $p$-partite graph $K_{q,\dots,q}$ with $p$ parts of size $q$ has $m_e q^2 > n$ edges.
+
+Associate each input variable $x_i$ ($0 \le i < n$) injectively with a distinct edge $((a_i, u_i), (b_i, v_i))$ ($0 \le a_i < b_i < p$, $0 \le u_i, v_i < q$) of $K_{q,\dots,q}$. Inside each part $r \in \{0,\dots,p-1\}$, let $s := \lfloor\sqrt{q}\rfloor + 1 \ge 2$ (so $q < s^2$) and form the non-recursive 1-level product $\AMOI_1(q, z_r)$ on the $q$ part vertices $v_{r,0},\dots,v_{r,q-1}$ using row variables $R_{r,0..s-1}$, column variables $C_{r,0..s-1}$, and part indicator $z_r$:
+\begin{align*}
+  \mathrm{amoi1Part}(r) \;:=\;&
+  \bigcup_{u=0}^{q-1} \bigl\{\{\neg v_{r,u}, R_{r,\lfloor u/s\rfloor}\},\; \{\neg v_{r,u}, C_{r,u \bmod s}\}\bigr\} \\
+  &\cup\; \mathrm{sinzAmoi}(R_r, \mathrm{SA}_r, z_r, s)
+  \;\cup\; \mathrm{sinzAmo}(C_r, \mathrm{SB}_r, s).
+\end{align*}
+Notice that $|\mathrm{amoi1Part}(r)| \le 2q + (3s - 2) + (3s - 4) = 2q + 6s - 6 = 2q + 6\lfloor\sqrt{q}\rfloor$ unconditionally for all $q \ge 1$, saving $2$ clauses per part over the $\lceil\sqrt{q}\rceil$ variant. Define $\MEA(n)$ (with all variable families disjoint via modulus-$8$ residue classes) by
+\[
+  \MEA(n) \;:=\;
+  \bigcup_{i=0}^{n-1} \bigl\{\{\neg x_i, v_{a_i, u_i}\},\; \{\neg x_i, v_{b_i, v_i}\}\bigr\}
+  \;\cup\; \bigcup_{r=0}^{p-1} \mathrm{amoi1Part}(r)
+  \;\cup\; \mathrm{sinzAM}_2(z, s^{(1)}, s^{(2)}, p).
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:sep}]
+\textbf{Part (a) --- Width, Semantics, and Input-PC.}
+Every clause has width $\le 3$ (the edge clauses and $\mathrm{amoi1Part}$ clauses have width $2$, and $\mathrm{sinzAM}_2$ has width $\le 3$).
+
+We first verify pairwise unit propagation: fix $i \ne j < n$ and assume $x_i = \top$. The two edge clauses for $i$ derive $v_{a_i, u_i} = \top$ and $v_{b_i, v_i} = \top$. Inside part $a_i$, $v_{a_i, u_i} = \top$ derives $R_{a_i, \lfloor u_i/s\rfloor} = \top$ and $C_{a_i, u_i \bmod s} = \top$; by $\mathrm{sinzAmoi}$ and $\mathrm{sinzAmo}$ unit propagation, this derives $z_{a_i} = \top$ and $\neg v_{a_i, u'}$ for every $u' \ne u_i$ (if $\lfloor u'/s \rfloor \ne \lfloor u_i/s \rfloor$, via $R_{a_i}$; otherwise $u' \bmod s \ne u_i \bmod s$, via $C_{a_i}$). Symmetrically, in part $b_i$ we derive $z_{b_i} = \top$ and $\neg v_{b_i, v'}$ for every $v' \ne v_i$.
+Now inspect edge $j = ((a_j, u_j), (b_j, v_j))$:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item If $a_j \notin \{a_i, b_i\}$, then $\mathrm{sinzAM}_2$ unit propagation from $z_{a_i} = z_{b_i} = \top$ derives $\neg z_{a_j}$; backward UP of $\mathrm{sinzAmoi}$ in part $a_j$ derives $\neg R_{a_j, \lfloor u_j/s \rfloor}$, hence $\neg v_{a_j, u_j}$, and $\{\neg x_j, v_{a_j, u_j}\}$ derives $\neg x_j$.
+  \item If $b_j \notin \{a_i, b_i\}$, the same argument on part $b_j$ derives $\neg x_j$.
+  \item Otherwise $\{a_j, b_j\} \subseteq \{a_i, b_i\}$; since $a_i < b_i$ and $a_j < b_j$, we have $(a_j, b_j) = (a_i, b_i)$. By injectivity of the edge assignment and $i \ne j$, either $u_j \ne u_i$ (so $\neg v_{a_i, u_j}$ was derived, yielding $\neg x_j$) or $v_j \ne v_i$ (so $\neg v_{b_i, v_j}$ was derived, yielding $\neg x_j$).
+\end{itemize}
+Thus $\MEA(n) \land \{x_i\} \vdash_1 \neg x_j$ for all $i \ne j < n$.
+
+Next we verify $\mathrm{IsAmoEnc}(X, \MEA(n))$. If $\tau$ sets no input in $X$ to $\top$, the all-false assignment $\sigma \equiv \bot$ satisfies $\MEA(n)$ (every clause contains at least one negative literal). If $\tau$ sets a unique $x_i = \top$, setting $x_i = \top$, $v_{a_i, u_i} = v_{b_i, v_i} = \top$, $z_{a_i} = z_{b_i} = \top$, the matching indicator rows/columns/Sinz prefix counters in parts $a_i$ and $b_i$, $s^{(1)}_t = [a_i \le t]$, $s^{(2)}_t = [b_i - 1 \le t]$, and all other variables to $\bot$ satisfies every clause of $\MEA(n)$. Conversely, if $\sigma \models \MEA(n)$ had $\sigma(x_i) = \sigma(x_j) = \top$ for $i \ne j$, soundness of unit propagation applied to $\MEA(n) \land \{x_i\} \vdash_1 \neg x_j$ yields $\sigma(x_j) = \bot$, contradiction. Hence $\mathrm{IsAmoEnc}(X, \MEA(n))$ holds, and Proposition~\ref{prop:pc-char} immediately gives $\mathrm{IsPropComplete}(X, \MEA(n))$.
+
+\medskip\noindent\textbf{Part (b) --- Exact Clause Count and Asymptotic Upper Bound.}
+Summing the three parts of $\MEA(n)$ yields, for all $n \ge 1$,
+\begin{equation}\label{eq:meA-exact}
+  |\MEA(n)| \;\le\; 2n + 2pq + 6p\lfloor\sqrt{q}\rfloor + (5p - 10).
+\end{equation}
+We first prove $2\lfloor\sqrt{q}\rfloor \le 3k$ for all $n \ge 1$. For $k = 1$, $n \le 1^6 = 1$, $p = 3$, $m_e = 3$, so $q = 1$ and $2\lfloor\sqrt{1}\rfloor = 2 \le 3$. For $k \ge 2$, we have $2m_e = (k+2)(k+1) \ge k^2$ and $n \le k^6$, so
+\[
+  k^2 \lfloor n/m_e \rfloor \;\le\; 2m_e \lfloor n/m_e \rfloor \;\le\; 2n \;\le\; 2k^6 \quad\Longrightarrow\quad \lfloor n/m_e \rfloor \;\le\; 2k^4.
+\]
+Hence
+\[
+  \bigl(4\lfloor\sqrt{\lfloor n/m_e \rfloor}\rfloor\bigr)^2 \;\le\; 16\lfloor n/m_e \rfloor \;\le\; 32k^4 \;<\; 81k^4 - 72k^2 + 16 \;=\; (9k^2 - 4)^2
+\]
+(since $49k^4 - 72k^2 + 16 = k^2(49k^2 - 72) + 16 > 0$ for $k \ge 2$). Taking integer square roots gives $4\lfloor\sqrt{\lfloor n/m_e \rfloor}\rfloor < 9k^2 - 4$, so $4q = 4(\lfloor\sqrt{\lfloor n/m_e \rfloor}\rfloor + 1) \le 9k^2$, and therefore $(2\lfloor\sqrt{q}\rfloor)^2 \le 4q \le (3k)^2$, proving $2\lfloor\sqrt{q}\rfloor \le 3k$.
+
+Next we bound $2p\lfloor\sqrt{\lfloor n/m_e \rfloor}\rfloor \le 2\sqrt{2n} + 3k^2$ for all $n \ge 1$. Since $2m_e = p(p-1)$,
+\begin{equation}\label{eq:t1-sq}
+  \bigl(2p\lfloor\sqrt{\lfloor n/m_e \rfloor}\rfloor\bigr)^2 (p - 1)
+  \;=\; 8p \cdot m_e \lfloor\sqrt{\lfloor n/m_e \rfloor}\rfloor^2
+  \;\le\; 8p \cdot m_e \lfloor n/m_e \rfloor
+  \;\le\; 8pn
+  \;=\; 8(k+2)n.
+\end{equation}
+Since $n \le k^6$, we have $(2\sqrt{2n})^2 = 8n \le 8k^6 \le 9k^4(k+1)^2 = (3k^2(k+1))^2$, hence $2\sqrt{2n} \le 3k^2(k+1)$. Multiplying by $2\sqrt{2n}$ gives $8n \le 6\sqrt{2n}\, k^2(k+1)$, and thus
+\begin{align*}
+  \bigl(2\sqrt{2n} + 3k^2\bigr)^2 (k+1)
+  &= 8(k+1)n + 12\sqrt{2n}\, k^2(k+1) + 9k^4(k+1) \\
+  &\ge 8(k+1)n + 8n \;=\; 8(k+2)n.
+\end{align*}
+Combining with~\eqref{eq:t1-sq} (where $p - 1 = k + 1 > 0$) and taking nonnegative square roots yields $2p\lfloor\sqrt{\lfloor n/m_e \rfloor}\rfloor \le 2\sqrt{2n} + 3k^2$.
+Finally, substituting $2pq = 2p\lfloor\sqrt{\lfloor n/m_e \rfloor}\rfloor + 2p$ and $6p\lfloor\sqrt{q}\rfloor = 3p(2\lfloor\sqrt{q}\rfloor) \le 9pk$ into~\eqref{eq:meA-exact}, and noting that $9pk + 7p = 9(k+2)k + 7(k+2) = 9k^2 + 25k + 14 \le 48k^2$ for $k \ge 1$, we obtain
+\[
+  |\MEA(n)| \;\le\; 2n + 2\sqrt{2n} + 3k^2 + 48k^2 \;=\; 2n + 2\sqrt{2n} + 51\lceil n^{1/6}\rceil^2.
+\]
+
+\medskip\noindent\textbf{Part (c) --- Lookup-Free Strict Separation for $n \ge 4{,}826{,}810$.}
+Suppose $n \ge 4{,}826{,}810 = 13^6 + 1$. By definition of $k = \lceil n^{1/6} \rceil$, we have $(k - 1)^6 < n \le k^6$ and $k \ge 14$, so $p = k + 2 \ge 16$ and $\lfloor\sqrt{n}\rfloor \ge (k - 1)^3$.
+Since $p \ge 16$, we have $8p \le 9(p - 1)$, so~\eqref{eq:t1-sq} implies
+\[
+  \bigl(2p\lfloor\sqrt{\lfloor n/m_e \rfloor}\rfloor\bigr)^2 (p - 1) \;\le\; 8pn \;\le\; 9(p - 1)n
+  \;\Longrightarrow\;
+  \bigl(2p\lfloor\sqrt{\lfloor n/m_e \rfloor}\rfloor\bigr)^2 \;\le\; 9n \;<\; \bigl(3\lfloor\sqrt{n}\rfloor + 3\bigr)^2,
+\]
+and therefore $2p\lfloor\sqrt{\lfloor n/m_e \rfloor}\rfloor \le 3\lfloor\sqrt{n}\rfloor + 2$.
+Combining this with $6p\lfloor\sqrt{q}\rfloor \le 9pk$ in~\eqref{eq:meA-exact} gives
+\[
+  |\MEA(n)| + 10 \;\le\; 2n + 3\lfloor\sqrt{n}\rfloor + 2 + 2p + 9pk + 5p
+  \;=\; 2n + 3\lfloor\sqrt{n}\rfloor + (9pk + 7p + 2).
+\]
+On the other hand, Definition~\ref{def:potH} implies $\potH(n) + 1 \ge 4\lfloor\sqrt{n}\rfloor$, so Theorem~\ref{thm:lower} yields
+\[
+  2n + 4\lfloor\sqrt{n}\rfloor \;\le\; P_2(n) + 10.
+\]
+Writing $d := k - 14 \ge 0$ (so $k = d + 14$, $p = d + 16$, and $k - 1 = d + 13$), we have the exact polynomial identity
+\[
+  (d + 13)^3 \;=\; 9(d + 16)(d + 14) + 7(d + 16) + 2 + \bigl(d^3 + 30d^2 + 230d + 67\bigr),
+\]
+whence $9pk + 7p + 2 < (k - 1)^3 \le \lfloor\sqrt{n}\rfloor$. Therefore
+\[
+  |\MEA(n)| + 10 \;\le\; 2n + 3\lfloor\sqrt{n}\rfloor + (9pk + 7p + 2) \;<\; 2n + 4\lfloor\sqrt{n}\rfloor \;\le\; P_2(n) + 10,
+\]
+yielding $|\MEA(n)| < P_2(n)$ unconditionally for every $n \ge 4{,}826{,}810$.
+\end{proof}
+
+\begin{remark}[Exact Sharp Crossover and Input-PC vs.\ Full-PC Witness]\label{rem:fullpc}
+Evaluating the exact integer bounds~\eqref{eq:meA-exact} and $2n + \potH(n) - 9$ across $1 \le k \le 13$ via binary search on constant-$(p, q)$ intervals (certified in \texttt{verify/two\_cnf\_amo\_verify.py}, \texttt{max\_abs\_error = 0}) pinpoints the exact sharp crossover at $N_0 = 417{,}962$ ($k = 9, p = 11, q = 88$: at $n = 417{,}961$, both excess terms equal $2{,}575$; at $n = 417{,}962$, $\potH(n) - 9 = 2{,}576 > 2{,}575$). For the $\lceil\sqrt{q}\rceil$ inner-grid variant ($+2$ clauses per part), the exact sharp crossover is $N_0 = 446{,}892$.
+
+We also explicitly verify that $\MEA$ satisfies Input-PC (Definition~\ref{def:pc}, over $\lit(X)$) but \emph{not} Full-PC over $\lit(X \cup Y)$: at $(p = 3, q = 6, n = 80)$, assuming the auxiliary part indicator $z_0 = \top$ semantically entails $\neg x_{e_{23}}$ for every edge $e_{23}$ connecting parts $1$ and $2$ (since $z_0 = x_{e_{23}} = \top$ forces $z_0 = z_1 = z_2 = \top$, violating $\mathrm{sinzAM}_2$ by unit propagation), yet unit propagation from $\{z_0\}$ alone does not assign $x_{e_{23}}$.
+\end{remark}
+
+\section{Formalized Classical Uniqueness Corollary (Schaefer, 1978)}\label{sec:schaefer}
+
+For completeness within our flat CNF framework (\texttt{TwoCnfAmo/Model.lean}), we include a self-contained proof of the classical corollary of T.~J.~Schaefer's bijunctive dichotomy theorem~\cite{Schaefer1978}: $k = 1$ ($\AMO$) is the only nontrivial cardinality bound $\AMK$ that admits a 2-CNF encoding. We explicitly emphasize that Proposition~\ref{prop:schaefer} is a classical theorem of Schaefer (STOC~1978), not a novel result of this paper.
+
+\begin{proof}[Proof of Proposition~\ref{prop:schaefer}]
+Define the ternary majority operation $\maj(a, b, c) := (a \land b) \lor (a \land c) \lor (b \land c)$ on $\{\bot, \top\}$, and set $\sigma_m(v) := \maj(\sigma_1(v), \sigma_2(v), \sigma_3(v))$ for any three assignments $\sigma_1, \sigma_2, \sigma_3$. Because $\neg \maj(a, b, c) = \maj(\neg a, \neg b, \neg c)$, every literal $l$ satisfies
+\[
+  \mathrm{eval}(\sigma_m, l) = \maj\bigl(\mathrm{eval}(\sigma_1, l),\,\mathrm{eval}(\sigma_2, l),\,\mathrm{eval}(\sigma_3, l)\bigr).
+\]
+For any 2-clause $s(l_1, l_2)$, if $(a_i \lor b_i) = \top$ for $i \in \{1, 2, 3\}$ (where $a_i = \mathrm{eval}(\sigma_i, l_1)$ and $b_i = \mathrm{eval}(\sigma_i, l_2)$), then by pigeonhole among $3$ indices either at least two $a_i$ are $\top$ or at least two $b_i$ are $\top$, so $\maj(a_1, a_2, a_3) \lor \maj(b_1, b_2, b_3) = \top$. Thus any 2-CNF formula $\varphi'$ is closed under coordinatewise $\maj$.
+
+Suppose for contradiction that a width-$\le 2$ CNF $\varphi$ encodes $\AMK(X)$ with $2 \le k < |X|$. Since the all-false assignment satisfies $\AMK(X)$, $\varphi$ is satisfiable, so $\emptyset \notin \varphi$; Lemma~\ref{lem:bridge}(b) yields an equivalent 2-CNF $\varphi'$ with $\mathrm{IsEnc}_2(\AMK(X), X, \varphi')$. Because $|X| \ge k + 1 \ge 3$, choose three distinct elements $x_0, x_1, x_2 \in X$ and a subset $S \subseteq X \setminus \{x_0, x_1, x_2\}$ of size $|S| = k - 2$. Each of the three indicator assignments for $S \cup \{x_0, x_1\}$, $S \cup \{x_0, x_2\}$, and $S \cup \{x_1, x_2\}$ has Hamming weight $k$ on $X$, hence extends to satisfying assignments $\sigma_1, \sigma_2, \sigma_3 \models \varphi'$. Their coordinatewise majority $\sigma_m$ satisfies $\varphi'$, so $\AMK(X, \sigma_m)$ must hold. Yet $\sigma_m(v) = \top$ for every $v \in S$ (all three agree) and for every $v \in \{x_0, x_1, x_2\}$ (two of three agree), giving $|\{v \in X : \sigma_m(v) = \top\}| \ge |S| + 3 = k + 1$, a contradiction.
+\end{proof}
+
+\section{Formal Verification, Reproducibility, and AI-Assistance Disclosure}\label{sec:verify}
+
+\subsection{Lean 4.36.0 + Mathlib4 Formalization}
+
+All definitions and proofs in Sections~\ref{sec:model}--\ref{sec:schaefer} are machine-checked in Lean~4.36.0 against pinned Mathlib4 \texttt{v4.36.0} (commit \texttt{fc4f59e5\allowbreak{}77feb1a4\allowbreak{}956671bc\allowbreak{}04ac18aa\allowbreak{}af8cd842}) in the standalone namespace \texttt{TwoCnfAmo}. Table~\ref{tab:lean} summarizes the module breakdown. Running \texttt{lake build} succeeds with zero \texttt{sorry} placeholders and zero proof linter warnings, and running \texttt{lake env lean} on \texttt{scripts/\allowbreak{}check\_axioms.lean} confirms that all $43$ principal theorems depend exclusively on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} (zero custom axioms and zero \texttt{native\_decide}).
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrrp{8.4cm}@{}}
+\toprule
+Module & Lines & Thms & Scope \\
+\midrule
+\texttt{TwoCnfAmo/Model.lean} & 663 & 41 & Flat model, \texttt{cnf2\_to\_formula2}, 2-SAT completeness, Step~1, Schaefer (1978) corollary \\
+\texttt{TwoCnfAmo/Reduction.lean} & 892 & 19 & Literal substitution, Steps~2--5, \texttt{psi\_acyclic}, \texttt{davis\_putnam\_degree}, \texttt{P2\_step\_recurrence} \\
+\texttt{TwoCnfAmo/Potential.lean} & 629 & 29 & Base cases, \texttt{potH}, Theorem~\ref{thm:lower}, \texttt{cpe2}, Theorem~\ref{thm:limit} (exact limit~$4$) \\
+\texttt{TwoCnfAmo/Separation.lean} & 1{,}417 & 42 & Verbatim Input-PC, \texttt{sinzAmoiCNF}, \texttt{sinzAmoCNF}, \texttt{sinzAtMost2CNF}, \texttt{meA}, Theorem~\ref{thm:sep} \\
+\texttt{TwoCnfAmo.lean} & 82 & 1 & Barrel entry and \texttt{main\_two\_cnf\_amo\_summary} \\
+\texttt{scripts/check\_axioms.lean} & 60 & --- & \texttt{\#print axioms} audit over $43$ principal theorems \\
+\midrule
+\textbf{Total (\texttt{TwoCnfAmo})} & \textbf{3{,}683} & \textbf{132} & $124$ bare + $8$ \texttt{@[simp]} source theorems; $0$ \texttt{sorry}; standard axioms only \\
+\bottomrule
+\end{tabular}
+\caption{Standalone Lean~4.36.0 + Mathlib4 module inventory in \texttt{kpcpark/two-cnf-amo-lower-bound}.}
+\label{tab:lean}
+\end{table}
+
+\subsection{Pure-Stdlib Python Verification Suite and Integer Checkpoints}
+
+The standalone verification suite (\texttt{verify/two\_cnf\_amo\_verify.py}, \texttt{verify/run\_verify.py}, and \texttt{verify/test\_two\_cnf\_amo\_verify.py}) uses exclusively the Python~3.10+ standard library (zero external dependencies for \texttt{run\_verify.py}; \texttt{pytest} used only to invoke the $20$ unit tests) and certifies all claims with exact integer and Boolean arithmetic (\texttt{max\_abs\_error = 0}):
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $\potH(n)$ monotonicity, $(h(n)+3)^2 > 16n$, and step transitions across $1 \le n \le 100{,}000$ (all $2 \le d \le \lfloor\sqrt{n}\rfloor$ across $4 \le n \le 5{,}000$), plus exact recurrence dynamic programming $Q_{\mathrm{dp}}(n) - (\potH(n) - 9) \in \{0, 1\}$ across $3 \le n \le 2{,}000$;
+  \item exact small-$n$ values $P_2(1..4) = (0, 1, 3, 6)$ and $448$ concrete 2-CNF encodings across $7$ families (Direct, Sinz, Ladder, recursive Chen, Lean-mirrored $\CPE$ including all-false satisfaction, Commander-2, Commander-3) for $n = 1..64$ (with $56$ exhaustive $2^n$ truth-table checks for $n \le 8$);
+  \item $200$ inner $\AMOI_1(q, z)$ checks, $23$ concrete $\MEA$ instances ($8$ exhaustive DPLL truth tables, $363$ verbatim Input-PC partial states for $n \le 5$, and the explicit $\neg\mathrm{FullPC}$ witness $z_0 = \top$ at $(p=3, q=6, n=80)$), sharp thresholds $417{,}962$ / $446{,}892$, Lean tail $4{,}826{,}810$, and exact asymptotic check up to $n = 10^{12}$;
+  \item $64$ Boolean 2-clause tuples and $55$ pairs $(n, k)$ ($2 \le k < n \le 12$) for Schaefer's majority barrier;
+  \item $24$ adversarial Steps~1--3 cases (including explicit 2-SAT witness extensions) and $34$ regular-form instances covering Step~3a DAG-acyclicity, $336$ Step~3b Davis--Putnam auxiliary degree checks, $291$ Step~4 source deletions, and $34$ Step~5 disjoint-incidence $I_v$ checks.
+\end{itemize}
+Table~\ref{tab:checkpoints} lists exact integer checkpoints comparing the 2-CNF excess lower bound $\potH(n) - 9$, both $\MEA$ excess upper bounds, and the $\CPE$ excess upper bound.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $k = \lceil n^{1/6}\rceil$ & $(p, q)$ & $\potH(n) - 9$ & $\MEA$ excess (Lean) & $\MEA$ excess ($\lceil\sqrt{q}\rceil$) & $\CPE$ excess \\
+\midrule
+$1$ & $1$ & $(3, 1)$ & $-6$ & $29$ & $35$ & $32$ \\
+$4$ & $2$ & $(4, 1)$ & $-2$ & $42$ & $50$ & $36$ \\
+$100$ & $3$ & $(5, 4)$ & $30$ & $115$ & $125$ & $92$ \\
+$2{,}000$ & $4$ & $(6, 12)$ & $169$ & $272$ & $284$ & $264$ \\
+$417{,}961$ & $9$ & $(11, 88)$ & $2{,}575$ & $2{,}575$ & $2{,}597$ & $2{,}900$ \\
+$\mathbf{417{,}962}$ & $9$ & $(11, 88)$ & $\mathbf{2{,}576}$ & $\mathbf{2{,}575}$ & $2{,}597$ & $2{,}900$ \\
+$446{,}891$ & $9$ & $(11, 91)$ & $2{,}663$ & $2{,}641$ & $2{,}663$ & $2{,}988$ \\
+$\mathbf{446{,}892}$ & $9$ & $(11, 91)$ & $\mathbf{2{,}664}$ & $2{,}641$ & $\mathbf{2{,}663}$ & $2{,}988$ \\
+$1{,}000{,}000$ & $10$ & $(12, 124)$ & $3{,}990$ & $3{,}818$ & $3{,}842$ & $4{,}388$ \\
+$\mathbf{4{,}826{,}810}$ & $14$ & $(16, 201)$ & $\mathbf{8{,}779}$ & $\mathbf{7{,}846}$ & $7{,}878$ & $9{,}356$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact integer excess clauses above $2n$ across key checkpoints (\texttt{verify/two\_cnf\_amo\_verify.py}, \texttt{max\_abs\_error = 0}). Bold rows mark the sharp Lean $\AMOI_1$ crossover ($417{,}962$, gap $+1$), the $\lceil\sqrt{q}\rceil$ $\AMOI_1$ crossover ($446{,}892$, gap $+1$), and the lookup-free Lean tail ($4{,}826{,}810 = 13^6 + 1$, gap $+933$).}
+\label{tab:checkpoints}
+\end{table}
+
+\subsection{AI-Assistance and Methodology Disclosure}\label{sec:disclosure}
+
+In the interest of full scholarly transparency regarding attribution: exploratory proof search (including the source-peeling recurrence and piecewise potential construction), the Lean~4.36.0 + Mathlib4 formalization, the pure-stdlib Python verification suite, and the drafting of this manuscript were predominantly AI-assisted under the direction of the author. The human author selected the Section~6 conjecture of~\cite{Krapivin2026arXiv,Krapivin2026SAT} and Question~7.1 of~\cite{Kucera2019}, directed overall methodology and soundness requirements, audited every exported theorem statement, literature citation (including exact definition alignment for Input-PC vs.\ Full-PC and attribution of Schaefer~1978), and open-problem boundary against primary sources, and enforced strict kernel and reproducibility verification. \textbf{All mathematical claims and theorems in this manuscript rest solely on the deterministic Lean~4.36.0 kernel} (typechecked against \texttt{mathlib4 v4.36.0} using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}s) and the standalone pure-stdlib verification scripts (\texttt{max\_abs\_error = 0}).
+
+\begin{thebibliography}{99}
+
+\bibitem{Aspvall1979}
+B.~Aspvall, M.~F.~Plass, and R.~E.~Tarjan,
+\emph{A linear-time algorithm for testing the truth of certain quantified boolean formulas},
+Information Processing Letters \textbf{8}(3) (1979), 121--123.
+
+\bibitem{Chen2010}
+J.~Chen,
+\emph{A new SAT encoding of the at-most-one constraint},
+in: Proceedings of the 9th International Workshop on Constraint Modelling and Reformulation (ModRef~2010), 2010.
+
+\bibitem{DavisPutnam1960}
+M.~Davis and H.~Putnam,
+\emph{A computing procedure for quantification theory},
+Journal of the ACM \textbf{7}(3) (1960), 201--215.
+
+\bibitem{Krapivin2026arXiv}
+A.~Krapivin, B.~Przybocki, and B.~Subercaseaux,
+\emph{Near-optimal encodings of cardinality constraints},
+\texttt{arXiv:2603.28954v2} [cs.CC; cs.LO], April~16, 2026 (v1: March~30, 2026).
+
+\bibitem{Krapivin2026SAT}
+A.~Krapivin, B.~Przybocki, and B.~Subercaseaux,
+\emph{Near-optimal encodings of cardinality constraints},
+in: 29th International Conference on Theory and Applications of Satisfiability Testing (SAT~2026), LIPIcs Vol.~377, Article No.~23, pp.~23:1--23:17, Schloss Dagstuhl, 2026. DOI: \texttt{10.4230/LIPIcs.SAT.2026.23}.
+
+\bibitem{Kucera2019}
+P.~Ku\v{c}era, P.~Savick\'y, and V.~Vorel,
+\emph{A lower bound on CNF encodings of the at-most-one constraint},
+Theoretical Computer Science \textbf{762} (2019), 51--73. (\texttt{arXiv:1704.08934v3}.)
+
+\bibitem{Schaefer1978}
+T.~J.~Schaefer,
+\emph{The complexity of satisfiability problems},
+in: Proceedings of the 10th Annual ACM Symposium on Theory of Computing (STOC~1978), pp.~216--226, ACM, 1978.
+
+\bibitem{Sinz2005}
+C.~Sinz,
+\emph{Towards an optimal CNF encoding of boolean cardinality constraints},
+in: Principles and Practice of Constraint Programming (CP~2005), LNCS Vol.~3709, pp.~827--831, Springer, 2005.
+
+\end{thebibliography}
+
+\end{document}

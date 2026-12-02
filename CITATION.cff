@@ -1,0 +1,70 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, pure-stdlib Python verifier, or manuscript, please cite it using these metadata."
+type: software
+title: "A Tight 2n + 4*sqrt(n) - O(1) Clause Lower Bound for 2-CNF AtMostOne Encodings and Unconditional 3-CNF Propagation-Complete Separation"
+version: "1.0.0"
+date-released: "2026-12-02"
+doi: "10.5281/zenodo.24735245"
+authors:
+  - family-names: "Lee"
+    given-names: "Yoon-Jong"
+    affiliation: "Independent Researcher"
+    email: "kpclee22@gmail.com"
+license: MIT
+repository-code: "https://github.com/kpcpark/two-cnf-amo-lower-bound"
+url: "https://github.com/kpcpark/two-cnf-amo-lower-bound"
+keywords:
+  - SAT encodings
+  - cardinality constraints
+  - at-most-one constraint
+  - 2-CNF lower bounds
+  - propagation completeness
+  - computational complexity
+  - Lean 4
+  - Mathlib4
+references:
+  - type: conference-paper
+    title: "Near-Optimal Encodings of Cardinality Constraints"
+    authors:
+      - family-names: "Krapivin"
+        given-names: "Andrew"
+      - family-names: "Przybocki"
+        given-names: "Benjamin"
+      - family-names: "Subercaseaux"
+        given-names: "Bernardo"
+    year: 2026
+    doi: "10.4230/LIPIcs.SAT.2026.23"
+    identifiers:
+      - type: other
+        value: "arXiv:2603.28954v2"
+    url: "https://arxiv.org/abs/2603.28954"
+  - type: article
+    title: "A lower bound on CNF encodings of the at-most-one constraint"
+    authors:
+      - family-names: "Kučera"
+        given-names: "Petr"
+      - family-names: "Savický"
+        given-names: "Petr"
+      - family-names: "Vorel"
+        given-names: "Vojtěch"
+    journal: "Theoretical Computer Science"
+    volume: 762
+    start: 51
+    end: 73
+    year: 2019
+    identifiers:
+      - type: other
+        value: "arXiv:1704.08934v3"
+    url: "https://arxiv.org/abs/1704.08934"
+  - type: conference-paper
+    title: "A New SAT Encoding of the At-Most-One Constraint"
+    authors:
+      - family-names: "Chen"
+        given-names: "Jingchao"
+    year: 2010
+  - type: conference-paper
+    title: "The Complexity of Satisfiability Problems"
+    authors:
+      - family-names: "Schaefer"
+        given-names: "Thomas J."
+    year: 1978
