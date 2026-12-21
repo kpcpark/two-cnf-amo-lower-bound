@@ -4,6 +4,7 @@
 [![Mathlib4 v4.36.0](https://img.shields.io/badge/Mathlib4-v4.36.0-informational)](lake-manifest.json)
 [![Kernel: 0 sorry | standard axioms](https://img.shields.io/badge/Kernel-0%20sorry%20%7C%20standard%20axioms-brightgreen)](scripts/check_axioms.lean)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![VeriCrate](https://vericrate.pages.dev/badge/two-cnf-amo-lower-bound.svg)](https://vericrate.pages.dev/registry/two-cnf-amo-lower-bound)
 
 Formally verified in **Lean 4.36.0 + Mathlib4** (`3,683` total lines across `4` modular proof files plus barrel entry, `132` `theorem` declarations [`124` bare + `8` `@[simp]`], `0` `sorry` placeholders, `0` proof linter warnings, `43` audited principal theorems depending strictly on `[propext, Classical.choice, Quot.sound]`), accompanied by a **100% pure-stdlib Python** exact verification suite (`verify/run_verify.py` with zero external packages, `20/20` `pytest` passing, `max_abs_error = 0`) and a self-contained full-proof manuscript (`paper/Main.tex`).
 
