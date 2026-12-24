@@ -1,0 +1,201 @@
+name: VeriCrate Tier 2 Lean 4 & OIDC Provenance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vericrate-tier2-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  vericrate-tier2-oidc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Fast static Lean 4 pre-flight (fail closed before cache or build)
+        uses: kpcpark/vericrate@ba5e2e12c6362255b4d5bb96bf4f86c046803f2f # v0.3.1
+        with:
+          mode: lean
+          target: .
+          allow-meta-scripts: "true"
+          fail-on-error: "true"
+
+      - name: Reclaim runner disk space for Mathlib build
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /usr/local/share/boost
+          df -h /
+
+      - name: Cache elan toolchains
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.elan
+          key: elan-a39a93da-${{ runner.os }}-${{ hashFiles('lean-toolchain') }}
+
+      - name: Install elan and pinned Lean 4 toolchain
+        run: |
+          set -euo pipefail
+          ELAN_INIT_TMP="$(mktemp /tmp/elan-init.XXXXXX.sh)"
+          trap 'rm -f "$ELAN_INIT_TMP"' EXIT
+          ELAN_COMMIT="a39a93da45933cf1244b1cda1a300b5804366a15"
+          ELAN_INIT_SHA256="4e745b036b1b79a11c88efd607032cf10bf81ed51eada7a8428078975cb26727"
+          TOOLCHAIN="$(python3 - <<'PY'
+          import pathlib, re, sys
+          raw = pathlib.Path("lean-toolchain").read_text(encoding="utf-8-sig").strip()
+          if not re.fullmatch(r"leanprover/lean4:v[0-9]+\.[0-9]+\.[0-9]+([-.][A-Za-z0-9._-]+)?", raw):
+              sys.exit(f"Invalid or untrusted lean-toolchain value: {raw!r}")
+          print(raw)
+          PY
+          )"
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl --proto '=https' --tlsv1.2 --connect-timeout 15 --max-time 120 --retry 3 --retry-delay 5 \
+              -fsSL "https://raw.githubusercontent.com/leanprover/elan/${ELAN_COMMIT}/elan-init.sh" \
+              -o "$ELAN_INIT_TMP"
+            printf '%s  %s\n' "$ELAN_INIT_SHA256" "$ELAN_INIT_TMP" | sha256sum -c -
+            sh "$ELAN_INIT_TMP" -y --no-modify-path --default-toolchain none
+            rm -f "$ELAN_INIT_TMP"
+          fi
+          export PATH="$HOME/.elan/bin:$PATH"
+          printf '%s\n' "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          elan toolchain install "$TOOLCHAIN"
+          elan toolchain list
+
+      - name: Fetch Mathlib cache (never cache .lake/build across untrusted PRs)
+        run: |
+          set -euo pipefail
+          HAS_MATHLIB="$(python3 - <<'PY'
+          import json, pathlib, sys
+          p = pathlib.Path("lake-manifest.json")
+          if p.is_symlink():
+              sys.exit("Symlinked lake-manifest.json rejected (fail-closed)")
+          if not p.is_file():
+              print("0")
+          else:
+              doc = json.loads(p.read_text(encoding="utf-8-sig"))
+              if not isinstance(doc, dict):
+                  sys.exit("lake-manifest.json root must be a JSON object")
+              pkgs = doc.get("packages") or []
+              names = {str(x.get("name", "")).lower() for x in pkgs if isinstance(x, dict)}
+              print("1" if "mathlib" in names else "0")
+          PY
+          )"
+          if [ "$HAS_MATHLIB" = "1" ]; then
+            fetched=0
+            for attempt in 1 2 3; do
+              if lake exe cache get; then
+                fetched=1
+                break
+              fi
+              printf 'lake exe cache get failed (attempt %s/3); retrying in 10s...\n' "$attempt"
+              sleep 10
+            done
+            test "$fetched" -eq 1
+            rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/mathlib"
+            git diff --exit-code -- lake-manifest.json
+          fi
+
+      - name: Run VeriCrate Tier 2 lean-kernel gate
+        id: vericrate-tier2
+        uses: kpcpark/vericrate@ba5e2e12c6362255b4d5bb96bf4f86c046803f2f # v0.3.1
+        with:
+          mode: lean-kernel
+          target: .
+          receipt-out: artifacts/tier2-lean-kernel-receipt.json
+          require-lean4checker: "true"
+          lean4checker-fresh: "auto"
+          allow-meta-scripts: "true"
+          fail-on-error: "true"
+
+      - name: Attest Tier 2 receipt via GitHub OIDC (actions/attest-build-provenance@v2)
+        id: attest-receipt
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: ${{ steps.vericrate-tier2.outputs.receipt-path }}
+
+      - name: Verify live GitHub OIDC provenance with gh attestation verify
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECEIPT_PATH: ${{ steps.vericrate-tier2.outputs.receipt-path }}
+          RECEIPT_FILE_SHA256: ${{ steps.vericrate-tier2.outputs.receipt-file-sha256 }}
+          REPO_NAME: ${{ github.repository }}
+          SIGNER_WORKFLOW: ${{ github.repository }}/.github/workflows/vericrate-tier2-oidc.yml
+          SOURCE_REF: ${{ github.ref }}
+          ATTESTATION_URL: ${{ steps.attest-receipt.outputs.attestation-url }}
+          ATTESTATION_ID: ${{ steps.attest-receipt.outputs.attestation-id }}
+        run: |
+          set -euo pipefail
+          gh --version
+          if ! printf '%s' "$SOURCE_REF" | grep -Eq '^refs/(heads|tags)/[A-Za-z0-9._/-]+$|^refs/pull/[0-9]+/merge$'; then
+            printf '::error::Unexpected or unsafe SOURCE_REF format\n'
+            exit 1
+          fi
+          verified=0
+          for attempt in 1 2 3 4 5; do
+            if gh attestation verify "$RECEIPT_PATH" \
+              --repo "$REPO_NAME" \
+              --signer-workflow "$SIGNER_WORKFLOW" \
+              --source-ref "$SOURCE_REF" \
+              --predicate-type https://slsa.dev/provenance/v1 \
+              --deny-self-hosted-runners; then
+              verified=1
+              break
+            fi
+            printf 'Attestation not yet queryable via GitHub API (attempt %s/5); retrying in 5s...\n' "$attempt"
+            sleep 5
+          done
+          test "$verified" -eq 1
+          if [ "$SOURCE_REF" = "refs/heads/main" ]; then
+            PROVENANCE_SCOPE="canonical default branch (refs/heads/main)"
+          else
+            PROVENANCE_SCOPE="non-canonical PR/branch verification (${SOURCE_REF}); merge to main for canonical registry OIDC"
+          fi
+          RECEIPT_BASENAME="$(basename -- "$RECEIPT_PATH")"
+          {
+            printf '%s\n' "### Verified GitHub OIDC Build Provenance"
+            printf '%s\n' ""
+            printf '%s\n' "| Field | Value |"
+            printf '%s\n' "| :--- | :--- |"
+            printf '| **Provenance Scope** | `%s` |\n' "$PROVENANCE_SCOPE"
+            printf '| **Attestation ID** | `%s` |\n' "${ATTESTATION_ID:-n/a}"
+            printf '| **Attestation URL** | %s |\n' "${ATTESTATION_URL:-n/a}"
+            printf '| **Receipt Artifact SHA-256** | `%s` |\n' "$RECEIPT_FILE_SHA256"
+            printf '| **Signer Workflow** | `%s` |\n' "$SIGNER_WORKFLOW"
+            printf '| **Source Ref** | `%s` |\n' "$SOURCE_REF"
+            printf '%s\n' ""
+            printf '%s\n' '```bash'
+            printf "gh attestation verify '%s' --repo '%s' --signer-workflow '%s' --source-ref '%s' --predicate-type https://slsa.dev/provenance/v1 --deny-self-hosted-runners\n" \
+              "$RECEIPT_BASENAME" "$REPO_NAME" "$SIGNER_WORKFLOW" "$SOURCE_REF"
+            printf '%s\n' '```'
+            printf '%s\n' ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Tier 2 Lean 4 verification receipt artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tier2-lean-kernel-receipt
+          path: ${{ steps.vericrate-tier2.outputs.receipt-path }}
+          if-no-files-found: error
+          retention-days: 30
