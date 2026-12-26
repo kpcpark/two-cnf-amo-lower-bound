@@ -2,14 +2,15 @@ cff-version: 1.2.0
 message: "If you use this Lean 4 formalization, pure-stdlib Python verifier, or manuscript, please cite it using these metadata."
 type: software
 title: "A Tight 2n + 4*sqrt(n) - O(1) Clause Lower Bound for 2-CNF AtMostOne Encodings and Unconditional 3-CNF Propagation-Complete Separation"
-version: "1.0.0"
-date-released: "2026-12-02"
-doi: "10.5281/zenodo.24735245"
+version: "1.1.0"
+date-released: "2026-12-27"
+doi: "10.5281/zenodo.25669215"
 authors:
   - family-names: "Lee"
     given-names: "Yoon-Jong"
     affiliation: "Independent Researcher"
     email: "kpclee22@gmail.com"
+    orcid: "https://orcid.org/0009-0003-8085-8815"
 license: MIT
 repository-code: "https://github.com/kpcpark/two-cnf-amo-lower-bound"
 url: "https://github.com/kpcpark/two-cnf-amo-lower-bound"
@@ -52,6 +53,7 @@ references:
     start: 51
     end: 73
     year: 2019
+    doi: "10.1016/j.tcs.2018.09.003"
     identifiers:
       - type: other
         value: "arXiv:1704.08934v3"
@@ -62,6 +64,38 @@ references:
       - family-names: "Chen"
         given-names: "Jingchao"
     year: 2010
+  - type: book
+    title: "Boolean Functions: Theory, Algorithms, and Applications"
+    authors:
+      - family-names: "Crama"
+        given-names: "Yves"
+      - family-names: "Hammer"
+        given-names: "Peter L."
+    publisher:
+      name: "Cambridge University Press"
+    year: 2011
+    doi: "10.1017/CBO9780511852008"
+  - type: book
+    title: "Complexity Classifications of Boolean Constraint Satisfaction Problems"
+    authors:
+      - family-names: "Creignou"
+        given-names: "Nadia"
+      - family-names: "Khanna"
+        given-names: "Sanjeev"
+      - family-names: "Sudan"
+        given-names: "Madhu"
+    publisher:
+      name: "Society for Industrial and Applied Mathematics"
+    year: 2001
+    doi: "10.1137/1.9780898718546"
+  - type: article
+    title: "A 2n + 4*sqrt(n) - ln(n) - 51 lower bound for 2-CNF encodings of AtMostOne"
+    authors:
+      - family-names: "Le"
+        given-names: "Linh V. H."
+    year: 2026
+    doi: "10.5281/zenodo.24845262"
+    url: "https://hexagonmath.org/abs/2612.00621"
   - type: conference-paper
     title: "The Complexity of Satisfiability Problems"
     authors:

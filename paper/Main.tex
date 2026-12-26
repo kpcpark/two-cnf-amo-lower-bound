@@ -3,6 +3,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{enumitem}
 \usepackage{hyperref}
 
@@ -35,39 +36,25 @@
 \newcommand{\maj}{\mathrm{maj}_3}
 \newcommand{\potH}{h}
 
-\title{A Tight $2n + 4\sqrt{n} - O(1)$ Clause Lower Bound for 2-CNF $\AMO$ Encodings\\and Unconditional 3-CNF Propagation-Complete Separation}
+\title{A Tight $2n + 4\sqrt{n} - O(1)$ Clause Lower Bound for 2-CNF $\mathsf{AtMostOne}$ Encodings and Unconditional 3-CNF Propagation-Complete Separation}
 
 \author{
-  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}. Standalone Lean~4.36.0 + Mathlib4 formalization and pure-stdlib Python verification suite available at \url{https://github.com/kpcpark/two-cnf-amo-lower-bound} (archival DOI: \url{https://doi.org/10.5281/zenodo.24735245}).} \\
+  Yoon-Jong Lee\thanks{Email: \texttt{kpclee22@gmail.com}; ORCID: \url{https://orcid.org/0009-0003-8085-8815}. Standalone Lean~4.36.0 + Mathlib4 formalization and pure-stdlib Python verification suite available at \url{https://github.com/kpcpark/two-cnf-amo-lower-bound} (Concept DOI: \url{https://doi.org/10.5281/zenodo.24735244}; Version \texttt{v1.1.0} DOI: \url{https://doi.org/10.5281/zenodo.25669215}; first released as \texttt{v1.0.0}, \url{https://doi.org/10.5281/zenodo.24735245}, on December~2, 2026).} \\
   \small Independent Researcher
 }
 
-\date{December 2, 2026}
+\date{December 27, 2026 (\texttt{v1.1.0}; initial release December 2, 2026)}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-In their recent SAT~2026 paper \emph{Near-Optimal Encodings of Cardinality Constraints}~\cite{Krapivin2026arXiv,Krapivin2026SAT} (\texttt{arXiv:2603.28954v2}, LIPIcs Vol.~377), Krapivin, Przybocki, and Subercaseaux constructed a propagation-complete 3-CNF encoding of $\AMO(x_1,\dots,x_n)$ using $2n + 2\sqrt{2n} + O(n^{1/3})$ clauses, refuting the long-standing belief that Chen's 2-CNF product encoding~\cite{Chen2010} ($2n + 4\sqrt{n} + O(n^{1/4})$ clauses) is optimal among all CNF encodings. They left open in Section~6 the conjecture that Chen's product encoding is essentially optimal among \emph{2-CNF} encodings: that every 2-CNF encoding of $\AMO$ requires at least $2n + 4\sqrt{n} - o(\sqrt{n})$ clauses. Earlier, Ku\v{c}era, Savick\'y, and Vorel~\cite{Kucera2019} proved the static spanning-tree lower bound $P_2(n) \ge 2n + 2\sqrt{n} - 3$ and asked (Question~7.1) whether the smallest propagation-complete CNF encoding of an antitone 2-CNF function (specifically $\AMO$) is always 2-CNF.
-
-We completely resolve both problems by an elementary, self-contained inductive proof:
-\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-  \item \textbf{Tight 2-CNF Lower Bound (Theorem~\ref{thm:lower}):} Defining an explicit piecewise integer potential $\potH(n)$, every width-$\le 2$ generalized P-encoding---and in particular every width-$\le 2$ CNF encoding of $\AMO(x_1,\dots,x_n)$, with no propagation-completeness, monotonicity, or auxiliary-minimality assumptions---satisfies, for all $n \ge 1$,
-  \[
-    2n + \potH(n) \;\le\; P_2(n) + 9, \qquad
-    16n \;<\; \bigl(P_2(n) + 12 - 2n\bigr)^2, \qquad
-    P_2(n) \;>\; 2n + 4\sqrt{n} - 12.
-  \]
-  This resolves Krapivin--Przybocki--Subercaseaux's Section~6 conjecture with $O(1)$ additive error (strengthening $-o(\sqrt{n})$ to $-12$) and doubles the Ku\v{c}era--Savick\'y--Vorel coefficient from $2\sqrt{n}$ to $4\sqrt{n}$.
-  \item \textbf{Two-Sided Exact Asymptotic Optimality (Theorem~\ref{thm:limit}):} A non-recursive 2-level Chen product encoding $\CPE(n)$ satisfies $P_2(n) \le 2n + 4\lfloor\sqrt{n}\rfloor + 12\lfloor\sqrt{\lfloor\sqrt{n}\rfloor + 1}\rfloor + 16$ for all $n \ge 1$, yielding the exact limit $\lim_{n\to\infty}(P_2(n) - 2n)/\sqrt{n} = 4$.
-  \item \textbf{Unconditional Negative Resolution of Ku\v{c}era--Savick\'y--Vorel Question~7.1 (Theorem~\ref{thm:sep}):} A non-recursive 3-CNF multipartite encoding $\MEA(n)$ is propagation complete under the verbatim input-literal definition (KPS Def.~2 / KSV Def.~2.4), obeys $|\MEA(n)| \le 2n + 2\sqrt{2n} + 51\lceil n^{1/6}\rceil^2$ for all $n \ge 1$, and satisfies $|\MEA(n)| < P_2(n)$ unconditionally for all $n \ge 4{,}826{,}810 = 13^6 + 1$ (with sharp computational crossover $N_0 = 417{,}962$), strictly separating propagation-complete 3-CNF from all 2-CNF encodings by $(4 - 2\sqrt{2})\sqrt{n} - O(n^{1/3}) \approx 1.17157\sqrt{n}$ clauses.
-\end{enumerate}
-For completeness within the same formal model, we also formalize T.~J.~Schaefer's classical bijunctive majority-closure corollary~\cite{Schaefer1978} (Proposition~\ref{prop:schaefer}, not novel), showing that no width-$\le 2$ CNF encodes $\AMK$ for $2 \le k < n$. Every theorem and lemma is machine-checked in Lean~4.36.0 + Mathlib4 ($3{,}683$ lines across $4$ modules plus barrel entry, $132$ theorem declarations, $43$ audited principal theorems, zero \texttt{sorry}s, zero proof linter warnings, strictly standard axioms) alongside a 100\% pure-stdlib Python verifier (\texttt{20/20} \texttt{pytest} passing, \texttt{max\_abs\_error = 0}).
+Krapivin, Przybocki, and Subercaseaux (SAT~2026) gave an input-propagation-complete 3-CNF encoding of $\mathsf{AtMostOne}(x_1,\dots,x_n)$ using $2n + 2\sqrt{2n} + O(n^{1/3})$ clauses and conjectured that Chen's 2-CNF product encoding ($2n + 4\sqrt{n} + O(n^{1/4})$ clauses) is essentially optimal among 2-CNF encodings, namely that every 2-CNF encoding of $\mathsf{AtMostOne}$ requires at least $2n + 4\sqrt{n} - o(\sqrt{n})$ clauses. Earlier, Ku\v{c}era, Savick\'y, and Vorel (2019) proved $P_2(n) \ge 2n + 2\sqrt{n} - 3$ and asked (Question~7.1) whether the set of minimal input-propagation-complete CNF encodings of an antitone 2-CNF function---in particular $\mathsf{AtMostOne}$---always contains a 2-CNF formula. Using an elementary, self-contained source-peeling induction on the auxiliary implication digraph and an explicit piecewise integer potential $h(n)$, we prove that every width-$\le 2$ generalized P-encoding (and in particular every width-$\le 2$ CNF encoding of $\mathsf{AtMostOne}(x_1,\dots,x_n)$, with no propagation-completeness, monotonicity, or auxiliary-minimality assumptions) satisfies $2n + h(n) \le P_2(n) + 9$ and hence $P_2(n) > 2n + 4\sqrt{n} - 12$ for all $n \ge 1$. Combined with Chen's product encoding (and a non-recursive 2-level variant), this establishes the exact limit $\lim_{n\to\infty}(P_2(n) - 2n)/\sqrt{n} = 4$; combined with the 3-CNF construction of Krapivin, Przybocki, and Subercaseaux (and a self-contained non-recursive companion encoding with explicit finite crossover thresholds), it answers Question~7.1 in the negative for all sufficiently large $n$. All theorems and lemmas are formally verified in Lean~4.36.0 + Mathlib4 (zero sorry placeholders, standard axioms only) alongside a pure-stdlib Python exact verification suite.
 \end{abstract}
 
 \section{Introduction, Main Results, and Scope Boundaries}\label{sec:intro}
 
-The \emph{at-most-one} constraint $\AMO(x_1,\dots,x_n)$ asserts that at most one of $n$ Boolean input variables evaluates to true. Compact conjunctive normal form (CNF) encodings of $\AMO$ are foundational in propositional proof complexity, SAT solving, and circuit lower bounds. The naive pairwise encoding uses $\binom{n}{2}$ binary clauses; Sinz's sequential counter~\cite{Sinz2005} reduces this to $3n - 4$ binary clauses; and Chen's recursive \emph{product encoding}~\cite{Chen2010} achieves $2n + 4\sqrt{n} + O(n^{1/4})$ binary clauses while preserving propagation completeness.
+The \emph{at-most-one} constraint $\AMO(x_1,\dots,x_n)$ asserts that at most one of $n$ Boolean input variables evaluates to true. Compact conjunctive normal form (CNF) encodings of $\AMO$ are foundational in propositional proof complexity, SAT solving, and circuit lower bounds. The naive pairwise encoding uses $\binom{n}{2}$ binary clauses; Sinz's sequential counter~\cite{Sinz2005} reduces this to $3n - 4$ binary clauses; and Chen's recursive \emph{product encoding}~\cite{Chen2010} achieves $2n + 4\sqrt{n} + O(n^{1/4})$ binary clauses while preserving input propagation completeness.
 
 For over a decade it was widely believed that Chen's $2n + 4\sqrt{n} + o(\sqrt{n})$ bound might be optimal among all CNF encodings of $\AMO$. In a landmark study, Ku\v{c}era, Savick\'y, and Vorel~\cite{Kucera2019} introduced the exact minimal clause-count function $P_2(n)$ for 2-CNF generalized P-encodings (defined below), proved $P_2(n) = 3n - 6$ for $3 \le n \le 10$ (\cite[Theorem~2.8(1), Theorem~6.10(1)]{Kucera2019}), and established the first nontrivial super-$2n$ lower bound for 2-CNF encodings,
 \[
@@ -75,15 +62,30 @@ For over a decade it was widely believed that Chen's $2n + 4\sqrt{n} + o(\sqrt{n
 \]
 by combining Mantel's theorem ($|Y| \ge 2\sqrt{n}$ auxiliary variables) with a static spanning-tree lower bound $|\psi| \ge |Y| - 3$ on auxiliary-only clauses (\cite[Proposition~6.9, Theorem~6.10(1)]{Kucera2019}). They further posed the following open problem (\cite[Question~7.1]{Kucera2019}):
 \begin{quote}
-\emph{Is the smallest propagation-complete CNF encoding of an antitone 2-CNF Boolean function (in particular $\AMO$) always a 2-CNF formula?}
+\emph{For an antitone 2-CNF Boolean function (in particular $\AMO$), does the set of minimal input-propagation-complete CNF encodings always contain a 2-CNF formula?}
 \end{quote}
+Here we use the explicit term \emph{input-propagation-complete} (quantifying over input literals $\lit(X)$) to match the intended notion of~\cite[Definition~2.4 and Question~7.1]{Kucera2019} while distinguishing it from \emph{full propagation completeness} over all variables $X \cup Y$.
 
-Recently, Krapivin, Przybocki, and Subercaseaux~\cite{Krapivin2026arXiv,Krapivin2026SAT} (SAT~2026) broke the $2n + 4\sqrt{n}$ barrier in general CNF by introducing a propagation-complete \emph{3-CNF} multipartite encoding using $2n + 2\sqrt{2n} + O(n^{1/3})$ clauses (\cite[Theorem~1]{Krapivin2026arXiv}), alongside a general unrestricted-width CNF lower bound of $2n + \sqrt{n+1} - 2$ (\cite[Theorem~2]{Krapivin2026arXiv}). Because $2\sqrt{2} \approx 2.828 > 2$, however, Ku\v{c}era--Savick\'y--Vorel's $2n + 2\sqrt{n} - 3$ lower bound remained strictly below the 3-CNF upper bound, leaving both the optimality of Chen's 2-CNF encoding and Question~7.1 unresolved. In Section~6 of~\cite{Krapivin2026arXiv,Krapivin2026SAT}, Krapivin, Przybocki, and Subercaseaux explicitly conjectured:
+Recently, Krapivin, Przybocki, and Subercaseaux~\cite{Krapivin2026SAT} (SAT~2026) broke the $2n + 4\sqrt{n}$ barrier in general CNF by introducing an input-propagation-complete \emph{3-CNF} multipartite encoding using $2n + 2\sqrt{2n} + O(n^{1/3})$ clauses (\cite[Theorem~1]{Krapivin2026SAT}), alongside a general unrestricted-width CNF lower bound of $2n + \sqrt{n+1} - 2$ (\cite[Theorem~2]{Krapivin2026SAT}). Because $2\sqrt{2} \approx 2.828 > 2$, however, Ku\v{c}era--Savick\'y--Vorel's $2n + 2\sqrt{n} - 3$ lower bound remained strictly below the 3-CNF upper bound, leaving both the optimality of Chen's 2-CNF encoding and Question~7.1 unresolved. In Section~6 of~\cite{Krapivin2026SAT}, Krapivin, Przybocki, and Subercaseaux explicitly conjectured:
 \begin{quote}
 \emph{``In fact, we conjecture that Chen's product encoding is essentially optimal for 2-CNF encodings, in the sense that every 2-CNF encoding for $\AMO$ has at least $2n + 4\sqrt{n} - o(\sqrt{n})$ clauses.''}
 \end{quote}
 
-\subsection{Why the Static Spanning-Tree Barrier Stuck at $2\sqrt{n}$, and Our Dynamic Mechanism}
+We completely resolve both problems by an elementary, self-contained inductive proof:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Tight 2-CNF Lower Bound (Theorem~\ref{thm:lower}):} Defining an explicit piecewise integer potential $\potH(n)$, every width-$\le 2$ generalized P-encoding---and in particular every width-$\le 2$ CNF encoding of $\AMO(x_1,\dots,x_n)$, with no propagation-completeness, monotonicity, or auxiliary-minimality assumptions---satisfies, for all $n \ge 1$,
+  \[
+    2n + \potH(n) \;\le\; P_2(n) + 9 \qquad\text{and}\qquad P_2(n) \;>\; 2n + 4\sqrt{n} - 12.
+  \]
+  This resolves the Section~6 conjecture of~\cite{Krapivin2026SAT} with $O(1)$ additive error (strengthening $-o(\sqrt{n})$ to $-12$) and doubles the Ku\v{c}era--Savick\'y--Vorel~\cite{Kucera2019} coefficient from $2\sqrt{n}$ to $4\sqrt{n}$.
+  \item \textbf{Two-Sided Exact Asymptotic Optimality (Theorem~\ref{thm:limit}):} A non-recursive 2-level Chen product encoding $\CPE(n)$ satisfies $P_2(n) \le 2n + 4\lfloor\sqrt{n}\rfloor + 12\lfloor\sqrt{\lfloor\sqrt{n}\rfloor + 1}\rfloor + 16$ for all $n \ge 1$, yielding the exact limit $\lim_{n\to\infty}(P_2(n) - 2n)/\sqrt{n} = 4$.
+  \item \textbf{Unconditional Negative Resolution of Question~7.1 of~\cite{Kucera2019} (Corollary~\ref{cor:ksv-asymp} and Theorem~\ref{thm:sep}):} Combining Theorem~\ref{thm:lower} directly with the input-propagation-complete 3-CNF multipartite construction of~\cite[Theorem~1]{Krapivin2026SAT} immediately implies that for all sufficiently large $n$, the set of minimal input-propagation-complete CNF encodings of $\AMO(x_1,\dots,x_n)$ contains no 2-CNF formula, separating input-propagation-complete 3-CNF from all 2-CNF encodings by $(4 - 2\sqrt{2})\sqrt{n} - O(n^{1/3}) \approx 1.17157\sqrt{n}$ clauses. To keep our Lean~4 formalization completely self-contained (without taking~\cite[Theorem~1]{Krapivin2026SAT} as an external axiom) and to establish explicit finite separation thresholds, Appendix~\ref{app:sep} formalizes a non-recursive explicit-constant adaptation $\MEA(n)$ of the multipartite construction of~\cite{Krapivin2026SAT} that is input-propagation-complete under the verbatim definition (\cite[Definition~6]{Krapivin2026SAT}, \cite[Definition~2.4]{Kucera2019}), obeys $|\MEA(n)| \le 2n + 2\sqrt{2n} + 51\lceil n^{1/6}\rceil^2$ for all $n \ge 1$, and certifies $|\MEA(n)| < P_2(n)$ unconditionally for all $n \ge 4{,}826{,}810 = 13^6 + 1$ in Lean (and for all $n \ge 417{,}962$ via exact integer evaluation).
+\end{enumerate}
+
+\paragraph{Independent work.}
+Shortly after the initial archival release of the present work (\texttt{v1.0.0}, December~2, 2026; \texttt{doi:10.5281/zenodo.24735245}), Linh~V.~H.~Le~\cite{Le2026} independently resolved the Section~6 conjecture of~\cite{Krapivin2026SAT} (first released December~4, 2026, approximately 66~hours later; Concept DOI \texttt{10.5281/zenodo.24845262}, HexagonMath \texttt{2612.00621}), proving the lower bound $2n + 4\sqrt{n} - \ln n - 51$ (and $2n + (4 - \varepsilon)\sqrt{n} - C_\varepsilon$) by a distinct argument. Whereas~\cite{Le2026} incurs a $-\ln n$ lower-order term, our piecewise-potential induction yields the tighter $2n + 4\sqrt{n} - O(1)$ bound ($2n + \potH(n) - 9 > 2n + 4\sqrt{n} - 12$) together with explicit finite thresholds separating input-propagation-complete 3-CNF encodings from all 2-CNF encodings.
+
+\subsection{Why the Static Spanning-Tree Barrier Stuck at \texorpdfstring{$2\sqrt{n}$}{2 sqrt(n)}, and Our Dynamic Mechanism}
 
 The Ku\v{c}era--Savick\'y--Vorel bound $2n + 2\sqrt{n} - 3$ counts auxiliary clauses statically in a single snapshot: every auxiliary variable needs at least one auxiliary clause to connect the implication graph, yielding only $|\psi| \approx |Y| \approx 2\sqrt{n}$ instead of $4\sqrt{n}$.
 
@@ -115,12 +117,12 @@ For a finite input variable set $X \subset \N$ and $k \in \N$, define
 \begin{definition}[CNF Encodings, Generalized P-Encodings, and $P_2(n)$]\label{def:enc}
 Let $X \subset \N$ be finite and let $f : (\N \to \{\bot,\top\}) \to \mathrm{Prop}$.
 \begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
-  \item (\cite[Def.~1]{Krapivin2026arXiv} / \cite[Def.~5]{Krapivin2026SAT}) A CNF formula $\varphi$ \emph{encodes $f$ on $X$} (written $\mathrm{IsEnc}(f, X, \varphi)$) if for every $\tau : \N \to \{\bot,\top\}$,
+  \item (\cite[Definition~5]{Krapivin2026SAT}) A CNF formula $\varphi$ \emph{encodes $f$ on $X$} (written $\mathrm{IsEnc}(f, X, \varphi)$) if for every $\tau : \N \to \{\bot,\top\}$,
   \[
     f(\tau) \;\Longleftrightarrow\; \exists \sigma : \N \to \{\bot,\top\},\; \bigl(\forall v \in X,\; \sigma(v) = \tau(v)\bigr) \land \sigma \models \varphi.
   \]
   We write $\mathrm{IsAmoEnc}(X, \varphi) := \mathrm{IsEnc}(\AMO(X), X, \varphi)$. (Analogously $\mathrm{IsEnc}_2(f, X, \varphi)$ for 2-CNF formulas.)
-  \item (\cite[App.~B Def.~3]{Krapivin2026arXiv}; \cite{Kucera2019}) A CNF (or 2-CNF) formula $\varphi$ is a \emph{generalized P-encoding} on $X$ (written $\mathrm{IsGenPEnc}(X, \varphi)$, resp.\ $\mathrm{IsGenPEnc}_2(X, \varphi)$) if:
+  \item (\cite{Kucera2019}; \cite[Appendix~B, Definition~3 of the full version]{Krapivin2026SAT}) A CNF (or 2-CNF) formula $\varphi$ is a \emph{generalized P-encoding} on $X$ (written $\mathrm{IsGenPEnc}(X, \varphi)$, resp.\ $\mathrm{IsGenPEnc}_2(X, \varphi)$) if:
   \begin{enumerate}[label=(P\arabic*),leftmargin=2.4em,itemsep=1pt]
     \item $\forall x \in X,\; \exists \sigma,\; \sigma \models \varphi \land \sigma(x) = \top$;
     \item $\forall x \ne y \in X,\; \forall \sigma,\; \sigma \models \varphi \implies \sigma(x) = \bot \lor \sigma(y) = \bot$.
@@ -132,7 +134,7 @@ Let $X \subset \N$ be finite and let $f : (\N \to \{\bot,\top\}) \to \mathrm{Pro
 \end{enumerate}
 \end{definition}
 
-Note that $P_2(n)$ coincides with $\mathcal{P}_2(n)$ of Ku\v{c}era--Savick\'y--Vorel~\cite{Kucera2019}: every $\AMO$ encoding satisfies $\mathrm{IsGenPEnc}$ (Lemma~\ref{lem:bridge}), so any lower bound on $P_2(n)$ applies unconditionally to every width-$\le 2$ CNF encoding of $\AMO$; conversely, our upper-bound witness $\CPE(n)$ has at least one negative literal in every clause, hence also satisfies the all-false assignment $\sigma \equiv \bot$ and gives a valid $\mathrm{IsAmoEnc}$ witness.
+Note that $P_2(n)$ coincides with $\mathcal{P}_2(n)$ of Ku\v{c}era--Savick\'y--Vorel~\cite{Kucera2019}: every $\AMO$ encoding satisfies $\mathrm{IsGenPEnc}$ (Lemma~\ref{lem:bridge}(a)), so any lower bound on $P_2(n)$ applies unconditionally to every width-$\le 2$ CNF encoding of $\AMO$; conversely, our upper-bound witness $\CPE(n)$ has at least one negative literal in every clause, hence also satisfies the all-false assignment $\sigma \equiv \bot$ and gives a valid $\mathrm{IsAmoEnc}$ witness.
 
 \begin{definition}[Piecewise Integer Potential $\potH(n)$]\label{def:potH}
 For $n \ge 1$, let $k := \lfloor\sqrt{n}\rfloor$ (so $k^2 \le n < (k+1)^2$) and define
@@ -147,25 +149,19 @@ For $n \ge 1$, let $k := \lfloor\sqrt{n}\rfloor$ (so $k^2 \le n < (k+1)^2$) and 
 \]
 \end{definition}
 
-\begin{definition}[Input Propagation Completeness --- Verbatim~\cite{Krapivin2026arXiv,Kucera2019}]\label{def:pc}
+\begin{definition}[Input Propagation Completeness~\cite{Krapivin2026SAT,Kucera2019}]\label{def:pc}
 Given a CNF formula $\varphi$ and a set $A$ of assumption literals, write $\varphi \land A \vdash_1 l$ if $l$ is derivable from $\varphi$ and $A$ by iterated unit propagation (inductively: either $l \in A$, or there is $c \in \varphi$ with $l \in c$ and $\varphi \land A \vdash_1 \neg u$ for every $u \in c \setminus \{l\}$). Write $\varphi \land A \vdash_1 \bot$ if either $\varphi \land A \vdash_1 l$ and $\varphi \land A \vdash_1 \neg l$ for some literal $l$, or there is $c \in \varphi$ with $\varphi \land A \vdash_1 \neg u$ for all $u \in c$. Write $\varphi \land A \models l$ if every assignment satisfying $\varphi$ and every literal in $A$ also satisfies $l$.
 
-Following~\cite[Def.~2]{Krapivin2026arXiv} (\cite[Def.~6]{Krapivin2026SAT}, \cite[Def.~2.4]{Kucera2019}), a CNF formula $\varphi$ is \emph{(input) propagation complete} on $X$ (written $\mathrm{IsPropComplete}(X, \varphi)$) if for every finite set $A \subseteq \lit(X)$ and every literal $l \in \lit(X)$,
+Following~\cite[Definition~6]{Krapivin2026SAT} and~\cite[Definition~2.4]{Kucera2019}, a CNF formula $\varphi$ is \emph{input-propagation-complete} on $X$ (written $\mathrm{IsPropComplete}(X, \varphi)$) if for every finite set $A \subseteq \lit(X)$ and every literal $l \in \lit(X)$,
 \[
   \varphi \land A \models l \;\Longrightarrow\; \bigl(\varphi \land A \vdash_1 l \;\lor\; \varphi \land A \vdash_1 \bot\bigr).
 \]
 \end{definition}
 
-\begin{theorem}[Universal $2n + 4\sqrt{n} - O(1)$ 2-CNF Lower Bound --- Resolution of KPS~\S6]\label{thm:lower}
+\begin{theorem}[Universal $2n + 4\sqrt{n} - O(1)$ 2-CNF Lower Bound --- Resolution of~\cite{Krapivin2026SAT}, Section~6]\label{thm:lower}
 For every integer $n \ge 1$,
 \[
-  2n + \potH(n) \;\le\; P_2(n) + 9, \qquad
-  2n \;\le\; P_2(n) + 12, \qquad
-  16n \;<\; \bigl(P_2(n) + 12 - 2n\bigr)^2,
-\]
-and consequently
-\[
-  P_2(n) \;>\; 2n + 4\sqrt{n} - 12.
+  2n + \potH(n) \;\le\; P_2(n) + 9 \qquad\text{and}\qquad P_2(n) \;>\; 2n + 4\sqrt{n} - 12.
 \]
 In particular, for every finite input set $X \subset \N$ of size $|X| = n \ge 1$ and every CNF formula $\varphi$ of clause width at most $2$ encoding $\AMO(X)$ (with arbitrary auxiliary variables and no propagation-completeness or monotonicity hypotheses),
 \[
@@ -184,42 +180,57 @@ Combined with Theorem~\ref{thm:lower},
 \]
 \end{theorem}
 
-\begin{theorem}[Unconditional Negative Resolution of Ku\v{c}era--Savick\'y--Vorel Question~7.1]\label{thm:sep}
-For every integer $n \ge 1$, there exists an explicit non-recursive 3-CNF formula $\MEA(n)$ on an $n$-element input set $X$ such that:
+\begin{corollary}[Asymptotic Negative Resolution of~\cite{Kucera2019}, Question~7.1]\label{cor:ksv-asymp}
+Combining Theorem~\ref{thm:lower} with the input-propagation-complete 3-CNF multipartite construction of Krapivin, Przybocki, and Subercaseaux~\cite[Theorem~1]{Krapivin2026SAT} ($2n + 2\sqrt{2n} + O(n^{1/3})$ clauses), for all sufficiently large $n$ there exists an input-propagation-complete 3-CNF encoding of $\AMO(x_1,\dots,x_n)$ with strictly fewer than $P_2(n)$ clauses. Consequently, for all sufficiently large $n$, the set of minimal input-propagation-complete CNF encodings of $\AMO(x_1,\dots,x_n)$ contains no 2-CNF formula.
+\end{corollary}
+
+While Corollary~\ref{cor:ksv-asymp} already settles Question~7.1 of~\cite{Kucera2019} asymptotically, we also formalize in Appendix~\ref{app:sep} a non-recursive, explicit-constant adaptation $\MEA(n)$ of the multipartite construction of~\cite{Krapivin2026SAT}. This companion construction is not an asymptotic improvement over~\cite[Theorem~1]{Krapivin2026SAT}; rather, it serves three specific purposes: (i) keeping our Lean~4 proof of the separation completely self-contained without assuming~\cite[Theorem~1]{Krapivin2026SAT} as an external axiom, (ii) obtaining explicit finite separation thresholds without lookup tables, and (iii) exhibiting a concrete witness distinguishing input propagation completeness from full propagation completeness over $X \cup Y$.
+
+\begin{theorem}[Self-Contained 3-CNF Companion $\MEA(n)$ and Explicit Finite Separation Thresholds]\label{thm:sep}
+For every integer $n \ge 1$, the explicit non-recursive 3-CNF adaptation $\MEA(n)$ of~\cite{Krapivin2026SAT} on an $n$-element input set $X$ (defined in Appendix~\ref{app:sep}) satisfies:
 \begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
-  \item every clause of $\MEA(n)$ has width at most $3$, $\mathrm{IsAmoEnc}(X, \MEA(n))$ holds, and $\MEA(n)$ is input propagation complete on $X$ ($\mathrm{IsPropComplete}(X, \MEA(n))$, verbatim Definition~\ref{def:pc} over $\lit(X)$);
+  \item every clause of $\MEA(n)$ has width at most $3$, $\mathrm{IsAmoEnc}(X, \MEA(n))$ holds, and $\MEA(n)$ is input-propagation-complete on $X$ ($\mathrm{IsPropComplete}(X, \MEA(n))$, verbatim Definition~\ref{def:pc} over $\lit(X)$);
   \item with $p := \lceil n^{1/6}\rceil + 2$ and $q := \lfloor\sqrt{n / \binom{p}{2}}\rfloor + 1$,
   \[
     |\MEA(n)| \;\le\; 2n + 2pq + 6p\lfloor\sqrt{q}\rfloor + 5p - 10
     \;\le\; 2n + 2\sqrt{2n} + 51\lceil n^{1/6}\rceil^2;
   \]
-  \item for every $n \ge 4{,}826{,}810 = 13^6 + 1$, unconditionally without lookup tables, $|\MEA(n)| < P_2(n)$.
+  \item for every $n \ge 4{,}826{,}810 = 13^6 + 1$, unconditionally without lookup tables, $|\MEA(n)| < P_2(n)$; hence no 2-CNF formula belongs to the set of minimal input-propagation-complete CNF encodings of $\AMO(x_1,\dots,x_n)$.
 \end{enumerate}
-Moreover, exact integer verification certifies that the closed-form upper bound $2n + 2pq + 6p\lfloor\sqrt{q}\rfloor + 5p - 10$ strictly beats the lower bound $2n + \potH(n) - 9$ for all $n \ge 417{,}962$ (sharp threshold for the $\lfloor\sqrt{q}\rfloor + 1$ inner grid; $n \ge 446{,}892$ for the $\lceil\sqrt{q}\rceil$ variant).
+Moreover, exact integer evaluation certifies that the closed-form upper bound $2n + 2pq + 6p\lfloor\sqrt{q}\rfloor + 5p - 10$ strictly beats the lower bound $2n + \potH(n) - 9$ for all $n \ge 417{,}962$ (sharp threshold for the $\lfloor\sqrt{q}\rfloor + 1$ inner grid; $n \ge 446{,}892$ for the $\lceil\sqrt{q}\rceil$ variant).
 \end{theorem}
 
-\begin{proposition}[Classical Bijunctive Uniqueness Corollary --- T.~J.~Schaefer, STOC~1978~\cite{Schaefer1978}; Not Novel]\label{prop:schaefer}
+\paragraph{Why $k = 1$ ($\AMO$) is unique among cardinality thresholds for 2-CNF encodings.}
+A classical characterization of 2-CNF-representable (bijunctive) Boolean functions states that a Boolean relation is expressible by a 2-CNF formula if and only if its set of satisfying assignments is closed under the coordinatewise ternary majority operation $\maj(a, b, c) := (a \land b) \lor (a \land c) \lor (b \land c)$; see Schaefer~\cite{Schaefer1978}, Creignou, Khanna, and Sudan~\cite{CreignouKhannaSudan2001}, and Crama and Hammer~\cite[Theorem~11.5]{CramaHammer2011} (where the characterization is stated in the dual 2-DNF form for quadratic Boolean functions, from which the 2-CNF closure property follows immediately by negating the function). Because existential projection onto input variables $X$ preserves closure under any coordinatewise operation (if $\sigma_1, \sigma_2, \sigma_3 \models \varphi$ extend $\tau_1, \tau_2, \tau_3$ on $X$, then $\maj(\sigma_1, \sigma_2, \sigma_3) \models \varphi$ extends $\maj(\tau_1, \tau_2, \tau_3)$ on $X$), the encoded function of any width-$\le 2$ CNF encoding with arbitrary auxiliary variables must also be closed under coordinatewise $\maj$. This immediately yields the following classical corollary (also formalized directly within our model as \texttt{no\_two\_cnf\_atMostK} in \texttt{TwoCnfAmo/Model.lean}).
+
+\begin{corollary}[Uniqueness of $k = 1$ among 2-CNF Cardinality Encodings]\label{cor:atMostK}
 For every finite set $X \subset \N$, every integer $k$ with $2 \le k < |X|$, and every CNF formula $\varphi$ whose clauses all have width at most $2$, $\varphi$ does not encode $\AMK(X)$. Thus $k = 1$ ($\AMO$) is the unique nontrivial cardinality threshold admitting 2-CNF encodings.
-\end{proposition}
+\end{corollary}
+
+\begin{proof}
+Suppose for contradiction that a width-$\le 2$ CNF $\varphi$ encodes $\AMK(X)$ with $2 \le k < |X|$. Choose three distinct elements $x_0, x_1, x_2 \in X$ and a subset $S \subseteq X \setminus \{x_0, x_1, x_2\}$ of size $|S| = k - 2$. The indicator assignments on $X$ for $S \cup \{x_0, x_1\}$, $S \cup \{x_0, x_2\}$, and $S \cup \{x_1, x_2\}$ each have Hamming weight $k$, hence extend to satisfying assignments $\sigma_1, \sigma_2, \sigma_3 \models \varphi$. By coordinatewise ternary majority closure of 2-CNF formulas~\cite{Schaefer1978,CreignouKhannaSudan2001,CramaHammer2011}, $\sigma_m := \maj(\sigma_1, \sigma_2, \sigma_3)$ also satisfies $\varphi$, so $\AMK(X, \sigma_m)$ must hold. Yet $\sigma_m(v) = \top$ for every $v \in S \cup \{x_0, x_1, x_2\}$, giving Hamming weight at least $|S| + 3 = k + 1$, a contradiction.
+\end{proof}
 
 \subsection{Explicit Scope Boundaries and Remaining Open Problems}\label{sec:open}
 
 To avoid any overstatement, we state three open boundaries that remain unresolved by the present work:
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
   \item \textbf{Lower-order term in $P_2(n)$:} Theorem~\ref{thm:lower} and~\cite{Chen2010} trap $P_2(n) - (2n + 4\sqrt{n})$ between $-12$ (more tightly $\potH(n) - 4\sqrt{n} - 9$) and $+O(n^{1/4})$. Determining the true lower-order growth rate---in particular whether $O(n^{1/4})$ is necessary or improvable to $O(1)$---remains open.
-  \item \textbf{Leading $\sqrt{n}$ coefficient for 3-CNF and unrestricted-width CNF:} Our proof relies fundamentally on the binary implication digraph of 2-CNF (Steps~1b, 3a, and~5). For 3-CNF and unrestricted-width CNF encodings of $\AMO(x_1,\dots,x_n)$, closing the leading $\sqrt{n}$-coefficient gap $c \in [1, 2\sqrt{2}]$ in $2n + c\sqrt{n} + o(\sqrt{n})$ between Krapivin--Przybocki--Subercaseaux's general CNF lower bound $2n + \sqrt{n+1} - 2$ (\cite[Theorem~2]{Krapivin2026arXiv}) and their propagation-complete 3-CNF upper bound $2n + 2\sqrt{2n} + O(n^{1/3})$ (\cite[Theorem~1]{Krapivin2026arXiv}) / non-PC disjunctive-grid constructions remains open.
-  \item \textbf{Finite separation crossover and Full-PC over $X \cup Y$:} Tightening the minimal $n_{\min}$ at which some propagation-complete 3-CNF encoding beats all 2-CNF encodings below our certified threshold $N_0 = 417{,}962$ ($446{,}892$ for $\lceil\sqrt{q}\rceil$ inner grids; $4{,}826{,}810$ for our lookup-free Lean tail) remains open. Furthermore, $\MEA(n)$ satisfies Input-PC (over $\lit(X)$) but \emph{not} Full-PC over $\lit(X \cup Y)$ (see Remark~\ref{rem:fullpc}); whether a Full-PC 3-CNF encoding also beats all 2-CNF encodings remains open.
+  \item \textbf{Leading $\sqrt{n}$ coefficient for 3-CNF and unrestricted-width CNF:} Our proof relies fundamentally on the binary implication digraph of 2-CNF (Propositions~\ref{prop:2sat} and~\ref{prop:step1}(d)--(e), Step~3a, and Step~5). For 3-CNF and unrestricted-width CNF encodings of $\AMO(x_1,\dots,x_n)$, closing the leading $\sqrt{n}$-coefficient gap $c \in [1, 2\sqrt{2}]$ in $2n + c\sqrt{n} + o(\sqrt{n})$ between Krapivin--Przybocki--Subercaseaux's general CNF lower bound $2n + \sqrt{n+1} - 2$ (\cite[Theorem~2]{Krapivin2026SAT}) and their input-propagation-complete 3-CNF upper bound $2n + 2\sqrt{2n} + O(n^{1/3})$ (\cite[Theorem~1]{Krapivin2026SAT}) / non-propagation-complete disjunctive-grid constructions remains open.
+  \item \textbf{Finite separation crossover and full propagation completeness over $X \cup Y$:} Tightening the minimal $n_{\min}$ at which some input-propagation-complete 3-CNF encoding beats all 2-CNF encodings below our certified threshold $N_0 = 417{,}962$ ($446{,}892$ for $\lceil\sqrt{q}\rceil$ inner grids; $4{,}826{,}810$ for our lookup-free Lean tail) remains open. Furthermore, $\MEA(n)$ is input-propagation-complete (over $\lit(X)$) but \emph{not} fully propagation complete over $\lit(X \cup Y)$ (see Remark~\ref{rem:fullpc}); whether a fully propagation-complete 3-CNF encoding also beats all 2-CNF encodings remains open.
 \end{enumerate}
 
-\section{Model Bridge, 2-SAT Completeness, and Step 1 Minimality}\label{sec:model}
+\paragraph{Organization.}
+Section~\ref{sec:model} sets up the 2-CNF model, proves 2-SAT implication completeness, and completes Step~1 minimality preprocessing. Section~\ref{sec:reduction} establishes the regular-form reduction, auxiliary DAG acyclicity, Davis--Putnam auxiliary degree lower bound, and source-peeling recurrence (Steps~2--5). Section~\ref{sec:potential} proves the exact piecewise-potential lower bound (Theorem~\ref{thm:lower}) and the non-recursive 2-level Chen upper bound and limit (Theorem~\ref{thm:limit}). Section~\ref{sec:verify} summarizes the Lean~4.36.0 formalization, pure-stdlib Python verification suite, and AI-assistance disclosure. Appendix~\ref{app:sep} presents the self-contained non-recursive 3-CNF companion $\MEA(n)$ and proves Theorem~\ref{thm:sep}.
 
-This section corresponds to \texttt{TwoCnfAmo/Model.lean}.
+\section{Model Setup, 2-SAT Completeness, and Step 1 Minimality}\label{sec:model}
 
-\begin{lemma}[Width-$\le 2$ CNF Bridge and Existence of Minimizers]\label{lem:bridge}
+This section corresponds to \texttt{TwoCnfAmo/Model.lean}. Every satisfiable width-$\le 2$ CNF formula $\varphi$ contains no empty clause and is already a 2-CNF formula upon representing each unit clause $\{a\}$ as the duplicated unordered pair $s(a, a)$ (a type conversion between finite-set clauses and $\mathrm{Sym}^2$ pairs formalized explicitly as \texttt{cnf2\_to\_formula2} in \texttt{TwoCnfAmo/Model.lean}); in particular, whenever $|X| = n \ge 1$ and $\mathrm{IsGenPEnc}(X, \varphi)$ holds for a width-$\le 2$ CNF $\varphi$, we immediately have $P_2(n) \le |\varphi|$.
+
+\begin{lemma}[$\AMO$-to-P-Encoding Implication and Existence of Minimizers]\label{lem:bridge}
 \leavevmode
 \begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=1pt]
   \item If $\mathrm{IsAmoEnc}(X, \varphi)$, then $\mathrm{IsGenPEnc}(X, \varphi)$.
-  \item If $\varphi$ is a CNF formula with $\emptyset \notin \varphi$ and $|c| \le 2$ for every $c \in \varphi$, then there exists a 2-CNF formula $\varphi'$ with $|\varphi'| \le |\varphi|$ such that $\sigma \models \varphi' \iff \sigma \models \varphi$ for all $\sigma$. Consequently, whenever $|X| = n \ge 1$ and $\mathrm{IsGenPEnc}(X, \varphi)$ holds for a width-$\le 2$ CNF $\varphi$, we have $P_2(n) \le |\varphi|$.
   \item For every $n \in \N$, the set defining $P_2(n)$ is nonempty (witnessed by the pairwise encoding $\{s(\neg x, \neg y) : x \ne y \in X\}$ on $X = \{0,\dots,n-1\}$), so there exists a minimizer $(X, \varphi)$ with $|X| = n$, $\mathrm{IsGenPEnc}_2(X, \varphi)$, and $|\varphi| = P_2(n)$.
 \end{enumerate}
 \end{lemma}
@@ -227,9 +238,7 @@ This section corresponds to \texttt{TwoCnfAmo/Model.lean}.
 \begin{proof}
 (a) For each $x \in X$, the indicator assignment $\tau_x(v) := [v = x]$ has $|\{v \in X : \tau_x(v) = \top\}| = 1 \le 1$, so $\mathrm{IsAmoEnc}(X, \varphi)$ yields an extension $\sigma \models \varphi$ with $\sigma(x) = \top$, verifying~(P1). Conversely, if $\sigma \models \varphi$ had $\sigma(x) = \sigma(y) = \top$ for distinct $x, y \in X$, then $\sigma$ extends $\sigma|_X$, so $\AMO(X, \sigma)$ would give $2 = |\{x, y\}| \le |\{v \in X : \sigma(v) = \top\}| \le 1$, a contradiction; this proves~(P2).
 
-(b) Map each $c \in \varphi$ to $s(a, a)$ if $c = \{a\}$ and to $s(a, b)$ if $c = \{a, b\}$. Every literal $l$ satisfies $l \in \mathrm{image}(c) \iff l \in c$, so the image $\varphi'$ has $|\varphi'| \le |\varphi|$ and identical satisfying assignments. When $|X| = n \ge 1$, (P1) gives a satisfying assignment of $\varphi$, forcing $\emptyset \notin \varphi$, and therefore $P_2(n) \le |\varphi'| \le |\varphi|$.
-
-(c) For $X = \{0,\dots,n-1\}$ and $\varphi_{\mathrm{dir}} := \{s(\neg x, \neg y) : x, y \in X, x \ne y\}$, each $\tau_x$ satisfies $\varphi_{\mathrm{dir}}$ (at least one of $a \ne x$ or $b \ne x$ holds for $a \ne b$), while any $\sigma \models \varphi_{\mathrm{dir}}$ directly satisfies $s(\neg x, \neg y)$ for $x \ne y \in X$. Since the set of attainable cardinalities is a nonempty subset of $\N$, its minimum $P_2(n)$ is attained.
+(b) For $X = \{0,\dots,n-1\}$ and $\varphi_{\mathrm{dir}} := \{s(\neg x, \neg y) : x, y \in X, x \ne y\}$, each $\tau_x$ satisfies $\varphi_{\mathrm{dir}}$ (at least one of $a \ne x$ or $b \ne x$ holds for $a \ne b$), while any $\sigma \models \varphi_{\mathrm{dir}}$ directly satisfies $s(\neg x, \neg y)$ for $x \ne y \in X$. Since the set of attainable cardinalities is a nonempty subset of $\N$, its minimum $P_2(n)$ is attained.
 \end{proof}
 
 For any 2-CNF formula $\varphi$, define its \emph{implication digraph} $D(\varphi)$ on literals by putting a directed edge $u \to_\varphi v$ whenever $s(\neg u, v) \in \varphi$. Write $u \leadsto_\varphi v$ for reflexive-transitive reachability (length $\ge 0$) and $u \leadsto^+_\varphi v$ for transitive reachability (length $\ge 1$). Because $s(\neg u, v) = s(\neg(\neg v), \neg u)$, the edge relation is contrapositive-symmetric: $u \to_\varphi v \iff \neg v \to_\varphi \neg u$, and hence $u \leadsto_\varphi v \iff \neg v \leadsto_\varphi \neg u$. Moreover, by induction on path length, $u \leadsto_\varphi v$ implies that every $\sigma \models \varphi$ with $\sigma \models u$ also satisfies $\sigma \models v$.
@@ -432,7 +441,7 @@ or there exists an integer $d$ with $2 \le d \le \lfloor\sqrt{n}\rfloor$ such th
 \end{theorem}
 
 \begin{proof}
-Fix a minimizer $(X, \varphi)$ with $|X| = n \ge 4$ and $|\varphi| = P_2(n)$ (Lemma~\ref{lem:bridge}(c)). By Proposition~\ref{prop:step1}, $\varphi$ has no tautologies, no forced literals, no unit clauses, and no positive input literals.
+Fix a minimizer $(X, \varphi)$ with $|X| = n \ge 4$ and $|\varphi| = P_2(n)$ (Lemma~\ref{lem:bridge}(b)). By Proposition~\ref{prop:step1}, $\varphi$ has no tautologies, no forced literals, no unit clauses, and no positive input literals.
 If some $x \in X$ has $\degL_\varphi(\neg x) \ge 3$, Lemma~\ref{lem:2bc}(a) yields $P_2(n - 1) + 3 \le |\varphi| = P_2(n)$.
 Otherwise $\degL_\varphi(\neg x) \le 2$ for every $x \in X$. By Lemma~\ref{lem:posdeg}, $\degL_\varphi(\neg x) \ge 1$, and by Lemma~\ref{lem:2a} (since $n \ge 4 \ge 3$) minimality rules out $\degL_\varphi(\neg x) = 1$. Hence $\degL_\varphi(\neg x) = 2$ for every $x \in X$.
 If $s(\neg x, \neg y) \in \varphi$ for some distinct $x, y \in X$, Lemma~\ref{lem:2bc}(b) yields $P_2(n - 1) + 3 \le P_2(n)$.
@@ -504,7 +513,7 @@ Since $|X_u| \ge |X_v| = d$ for every $u \in I_v \subseteq S$ by minimality of $
 Hence $2 \le d \le \lfloor\sqrt{n}\rfloor$, and~\eqref{eq:src-del} applied to $l = v$ gives $P_2(n - d) + 2d + 2 \le P_2(n)$.
 \end{proof}
 
-\section{Exact Integer Potential, Lower Bound, and Two-Sided Limit $= 4$}\label{sec:potential}
+\section{Exact Integer Potential, Lower Bound, and Two-Sided Limit \texorpdfstring{$= 4$}{= 4}}\label{sec:potential}
 
 This section corresponds to \texttt{TwoCnfAmo/Potential.lean}.
 
@@ -580,10 +589,10 @@ Thus $2n + \potH(n) \le P_2(n) + 9$ holds for all $n \ge 1$. Since $\potH(n) \ge
 \[
   16n \;<\; (\potH(n) + 3)^2 \;\le\; \bigl(P_2(n) + 12 - 2n\bigr)^2.
 \]
-Taking nonnegative real square roots yields $4\sqrt{n} < P_2(n) + 12 - 2n$, i.e., $P_2(n) > 2n + 4\sqrt{n} - 12$. The statement for any width-$\le 2$ CNF encoding $\varphi$ of $\AMO(X)$ follows immediately from $P_2(n) \le |\varphi|$ (Lemma~\ref{lem:bridge}(a)--(b)).
+Taking nonnegative real square roots yields $4\sqrt{n} < P_2(n) + 12 - 2n$, i.e., $P_2(n) > 2n + 4\sqrt{n} - 12$. The statement for any width-$\le 2$ CNF encoding $\varphi$ of $\AMO(X)$ follows immediately from $P_2(n) \le |\varphi|$ (Lemma~\ref{lem:bridge}(a) and the unit-clause convention of Section~\ref{sec:model}).
 \end{proof}
 
-\subsection{Non-Recursive 2-Level Chen Product Encoding and Exact Limit $= 4$}
+\subsection{Non-Recursive 2-Level Chen Product Encoding and Exact Limit \texorpdfstring{$= 4$}{= 4}}
 
 To establish the matching upper bound without recursive variable management, we formalize a 2-level non-recursive Chen product encoding $\CPE(n)$ using disjoint tagged variable blocks $\mathrm{tag}(t, k) := 16k + t$ ($0 \le t \le 10$).
 
@@ -627,18 +636,89 @@ On the other hand, Theorem~\ref{thm:lower} gives $P_2(n) - 2n > 4\sqrt{n} - 12 \
 \]
 \end{proof}
 
-\section{Non-Recursive Input-PC 3-CNF Separation (KSV 2019 Question 7.1)}\label{sec:sep}
+\section{Formal Verification, Reproducibility, and AI-Assistance Disclosure}\label{sec:verify}
 
-This section corresponds to \texttt{TwoCnfAmo/Separation.lean}.
+\subsection{Lean 4.36.0 + Mathlib4 Formalization}
 
-\subsection{Input-PC Characterization and Non-Recursive Gadgets}
+All definitions and proofs in Sections~\ref{sec:model}--\ref{sec:potential}, Corollary~\ref{cor:atMostK}, and Appendix~\ref{app:sep} are machine-checked in Lean~4.36.0 against pinned Mathlib4 \texttt{v4.36.0} (commit \texttt{fc4f59e5\allowbreak{}77feb1a4\allowbreak{}956671bc\allowbreak{}04ac18aa\allowbreak{}af8cd842}) in the standalone namespace \texttt{TwoCnfAmo}. Revision \texttt{v1.1.0} updates the manuscript exposition and bibliographic references only, keeping every Lean source file and verification script byte-identical to \texttt{v1.0.0}. Table~\ref{tab:lean} summarizes the module breakdown (including the intermediate integer lemma \texttt{P2\_sq\_lower\_bound} used inside the proof of Theorem~\ref{thm:lower}). Running \texttt{lake build} succeeds with zero \texttt{sorry} placeholders and zero proof linter warnings, and running \texttt{lake env lean} on \texttt{scripts/\allowbreak{}check\_axioms.lean} confirms that all $43$ principal theorems depend exclusively on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} (zero custom axioms and zero \texttt{native\_decide}).
 
-\begin{proposition}[Input-PC Characterization for $\AMO$ Encodings]\label{prop:pc-char}
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrr>{\raggedright\arraybackslash}p{8.4cm}@{}}
+\toprule
+Module & Lines & Thms & Scope \\
+\midrule
+\texttt{TwoCnfAmo/Model.lean} & 663 & 41 & Flat model, \texttt{cnf2\_to\_formula2}, 2-SAT completeness, Step~1, Corollary~\ref{cor:atMostK} \\
+\texttt{TwoCnfAmo/Reduction.lean} & 892 & 19 & Literal substitution, Steps~2--5, \texttt{psi\_acyclic}, \texttt{davis\_putnam\_degree}, \texttt{P2\_step\_recurrence} \\
+\texttt{TwoCnfAmo/Potential.lean} & 629 & 29 & Base cases, \texttt{potH}, Theorem~\ref{thm:lower}, \texttt{cpe2}, Theorem~\ref{thm:limit} (exact limit~$4$) \\
+\texttt{TwoCnfAmo/Separation.lean} & 1{,}417 & 42 & Input-PC, \texttt{sinzAmoiCNF}, \texttt{sinzAmoCNF}, \texttt{sinzAtMost2CNF}, \texttt{meA}, Theorem~\ref{thm:sep} \\
+\texttt{TwoCnfAmo.lean} & 82 & 1 & Barrel entry and \texttt{main\_two\_cnf\_amo\_summary} \\
+\texttt{scripts/check\_axioms.lean} & 60 & --- & \texttt{\#print axioms} audit over $43$ principal theorems \\
+\midrule
+\textbf{Total (\texttt{TwoCnfAmo})} & \textbf{3{,}683} & \textbf{132} & $124$ bare + $8$ \texttt{@[simp]} source theorems; $0$ \texttt{sorry}; standard axioms only \\
+\bottomrule
+\end{tabular}
+\caption{Standalone Lean~4.36.0 + Mathlib4 module inventory in \texttt{kpcpark/two-cnf-\allowbreak{}amo-lower-bound}.}
+\label{tab:lean}
+\end{table}
+
+\subsection{Pure-Stdlib Python Verification Suite and Integer Checkpoints}
+
+The standalone verification suite (\texttt{verify/two\_cnf\_amo\_verify.py}, \texttt{verify/run\_verify.py}, and \texttt{verify/test\_two\_cnf\_amo\_verify.py}) uses exclusively the Python~3.10+ standard library (zero external dependencies for \texttt{run\_verify.py}; \texttt{pytest} used only to invoke the $20$ unit tests) and certifies all finite checkpoints with exact integer and Boolean arithmetic (\texttt{max\_abs\_error = 0}):
+\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
+  \item $\potH(n)$ monotonicity, $(h(n)+3)^2 > 16n$, and step transitions across $1 \le n \le 100{,}000$ (all $2 \le d \le \lfloor\sqrt{n}\rfloor$ across $4 \le n \le 5{,}000$), plus exact recurrence dynamic programming $Q_{\mathrm{dp}}(n) - (\potH(n) - 9) \in \{0, 1\}$ across $3 \le n \le 2{,}000$;
+  \item exact small-$n$ values $P_2(1..4) = (0, 1, 3, 6)$ and $448$ concrete 2-CNF encodings across $7$ families (Direct, Sinz, Ladder, recursive Chen, Lean-mirrored $\CPE$ including all-false satisfaction, Commander-2, Commander-3) for $n = 1..64$ (with $56$ exhaustive $2^n$ truth-table checks for $n \le 8$);
+  \item $200$ inner $\AMOI_1(q, z)$ checks, $23$ concrete $\MEA$ instances ($8$ exhaustive DPLL truth tables, $363$ verbatim input-propagation-complete partial states for $n \le 5$, and the explicit non-full-PC witness $z_0 = \top$ at $(p=3, q=6, n=80)$), sharp thresholds $417{,}962$ / $446{,}892$, Lean tail $4{,}826{,}810$, and exact asymptotic check up to $n = 10^{12}$;
+  \item $64$ Boolean 2-clause tuples and $55$ pairs $(n, k)$ ($2 \le k < n \le 12$) for the ternary majority barrier (Corollary~\ref{cor:atMostK});
+  \item $24$ adversarial Steps~1--3 cases (including explicit 2-SAT witness extensions) and $34$ regular-form instances covering Step~3a DAG-acyclicity, $336$ Step~3b Davis--Putnam auxiliary degree checks, $291$ Step~4 source deletions, and $34$ Step~5 disjoint-incidence $I_v$ checks.
+\end{itemize}
+Table~\ref{tab:checkpoints} lists exact integer checkpoints comparing the 2-CNF excess lower bound $\potH(n) - 9$, both $\MEA$ excess upper bounds, and the $\CPE$ excess upper bound.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $k = \lceil n^{1/6}\rceil$ & $(p, q)$ & $\potH(n) - 9$ & $\MEA$ excess (Lean) & $\MEA$ excess ($\lceil\sqrt{q}\rceil$) & $\CPE$ excess \\
+\midrule
+$1$ & $1$ & $(3, 1)$ & $-6$ & $29$ & $35$ & $32$ \\
+$4$ & $2$ & $(4, 1)$ & $-2$ & $42$ & $50$ & $36$ \\
+$100$ & $3$ & $(5, 4)$ & $30$ & $115$ & $125$ & $92$ \\
+$2{,}000$ & $4$ & $(6, 12)$ & $169$ & $272$ & $284$ & $264$ \\
+$417{,}961$ & $9$ & $(11, 88)$ & $2{,}575$ & $2{,}575$ & $2{,}597$ & $2{,}900$ \\
+$\mathbf{417{,}962}$ & $9$ & $(11, 88)$ & $\mathbf{2{,}576}$ & $\mathbf{2{,}575}$ & $2{,}597$ & $2{,}900$ \\
+$446{,}891$ & $9$ & $(11, 91)$ & $2{,}663$ & $2{,}641$ & $2{,}663$ & $2{,}988$ \\
+$\mathbf{446{,}892}$ & $9$ & $(11, 91)$ & $\mathbf{2{,}664}$ & $2{,}641$ & $\mathbf{2{,}663}$ & $2{,}988$ \\
+$1{,}000{,}000$ & $10$ & $(12, 124)$ & $3{,}990$ & $3{,}818$ & $3{,}842$ & $4{,}388$ \\
+$\mathbf{4{,}826{,}810}$ & $14$ & $(16, 201)$ & $\mathbf{8{,}779}$ & $\mathbf{7{,}846}$ & $7{,}878$ & $9{,}356$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact integer excess clauses above $2n$ across key checkpoints (\texttt{verify/two\_cnf\_\allowbreak{}amo\_verify.py}, \texttt{max\_abs\_error = 0}). Bold rows mark the sharp Lean $\AMOI_1$ crossover ($417{,}962$, gap $+1$), the $\lceil\sqrt{q}\rceil$ $\AMOI_1$ crossover ($446{,}892$, gap $+1$), and the lookup-free Lean tail ($4{,}826{,}810 = 13^6 + 1$, gap $+933$).}
+\label{tab:checkpoints}
+\end{table}
+
+\subsection{AI-Assistance and Methodology Disclosure}\label{sec:disclosure}
+
+In the interest of full scholarly transparency regarding attribution: exploratory proof search (including the source-peeling recurrence and piecewise potential construction), the Lean~4.36.0 + Mathlib4 formalization, the pure-stdlib Python verification suite, and the drafting of this manuscript were predominantly AI-assisted under the direction of the author. The human author selected the Section~6 conjecture of~\cite{Krapivin2026SAT} and Question~7.1 of~\cite{Kucera2019}, directed overall methodology and soundness requirements, audited every exported theorem statement, literature citation (including exact definition alignment for input propagation completeness vs.\ full propagation completeness, attribution of~\cite{Schaefer1978,CreignouKhannaSudan2001,CramaHammer2011}, and citation of~\cite{Le2026}), and open-problem boundary against primary sources, and enforced strict kernel and reproducibility verification. Every formal theorem and lemma in \texttt{TwoCnfAmo/} is independently typechecked by the deterministic Lean~4.36.0 kernel against \texttt{mathlib4 v4.36.0} using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}s, and every finite checkpoint is certified by the standalone pure-stdlib verification scripts (\texttt{max\_abs\_error = 0}).
+
+\paragraph{Acknowledgments.}
+The author is grateful to Petr Savick\'y for his careful reading of \texttt{v1.0.0} and his detailed suggestions regarding the abstract, the wording of Question~7.1 and input-propagation-completeness terminology, the textbook references~\cite{CramaHammer2011,CreignouKhannaSudan2001}, the exposition of Lemma~\ref{lem:bridge}, and the framing of Appendix~\ref{app:sep}.
+
+\appendix
+
+\section{Self-Contained Non-Recursive 3-CNF Companion \texorpdfstring{$\MEA(n)$}{ME\_A(n)} and Explicit Finite Separation Thresholds}\label{app:sep}
+
+This appendix corresponds to \texttt{TwoCnfAmo/Separation.lean} and proves Theorem~\ref{thm:sep}. As explained in Section~\ref{sec:statements}, our construction $\MEA(n)$ adapts the input-propagation-complete 3-CNF multipartite encoding of Krapivin, Przybocki, and Subercaseaux~\cite[Theorem~1]{Krapivin2026SAT} ($2n + 2\sqrt{2n} + O(n^{1/3})$ clauses) and is not intended as an asymptotic improvement over~\cite{Krapivin2026SAT}. Rather, replacing recursive inner product calls with a flat 1-level inner product and explicit parameter choices achieves three goals: (i) a completely self-contained Lean~4 proof of the 3-CNF vs.\ 2-CNF separation without assuming~\cite[Theorem~1]{Krapivin2026SAT} as an external axiom, (ii) explicit finite separation thresholds ($n \ge 4{,}826{,}810$ formally in Lean without lookup tables, and $n \ge 417{,}962$ via exact integer evaluation), and (iii) an explicit witness separating input propagation completeness over $\lit(X)$ from full propagation completeness over $\lit(X \cup Y)$ (Remark~\ref{rem:fullpc}).
+
+\subsection{Input Propagation Completeness and Non-Recursive Gadgets}
+
+\begin{proposition}[Input-Propagation-Completeness Characterization for $\AMO$ Encodings]\label{prop:pc-char}
 Let $\varphi$ be a CNF formula satisfying $\mathrm{IsAmoEnc}(X, \varphi)$ and the pairwise unit-propagation property
 \[
   \forall x, y \in X,\quad x \ne y \;\Longrightarrow\; \varphi \land \{x\} \vdash_1 \neg y.
 \]
-Then $\varphi$ is input propagation complete on $X$ (verbatim Definition~\ref{def:pc}).
+Then $\varphi$ is input-propagation-complete on $X$ (verbatim Definition~\ref{def:pc}).
 \end{proposition}
 
 \begin{proof}
@@ -650,7 +730,7 @@ Let $A \subseteq \lit(X)$ be finite and $l \in \lit(X)$ satisfy $\varphi \land A
     \item If a second positive literal $(y, \top) \in A$ ($y \ne x$) exists, then by monotonicity of unit propagation $\varphi \land A \vdash_1 \neg y$ alongside assumption $(y, \top) \in A$, giving $\varphi \land A \vdash_1 \bot$.
     \item Otherwise $(x, \top)$ is the unique positive literal in $A$. The indicator $\tau_x(v) := [v = x]$ satisfies $\AMO(X, \tau_x)$, so $\mathrm{IsAmoEnc}(X, \varphi)$ yields an extension $\sigma \models \varphi$ agreeing with $\tau_x$ on $X$. Every literal in $A$ is satisfied by $\sigma$ (since $(x, \bot) \notin A$ by consistency), so entailment forces $\sigma \models l$, i.e., $\tau_x \models l$. Write $l = (v, b)$. If $v = x$, then $b = \top$ and $l = (x, \top) \in A$, so $\varphi \land A \vdash_1 l$. If $v \ne x$, then $b = \bot$, and by hypothesis $\varphi \land \{x\} \vdash_1 \neg v = l$, hence $\varphi \land A \vdash_1 l$.
   \end{itemize}
-  \item Finally, suppose $A$ contains no positive literals. The all-false assignment satisfies $\AMO(X)$, so its extension $\sigma_0 \models \varphi$ satisfies $A$; entailment gives $\sigma_0 \models l$, forcing $l = (v, \bot)$ for some $v \in X$. We claim $(v, \bot) \in A$ (hence $\varphi \land A \vdash_1 l$): otherwise the extension $\sigma_v \models \varphi$ of $\tau_v(u) := [u = v]$ satisfies every negative literal in $A$ (since $v$ is not negated in $A$) yet falsifies $l = (v, \bot)$, contradicting $\varphi \land A \models l$. \qedhere
+  \item Finally, suppose $A$ has no positive literals. The all-false assignment satisfies $\AMO(X)$, so its extension $\sigma_0 \models \varphi$ satisfies $A$; entailment gives $\sigma_0 \models l$, forcing $l = (v, \bot)$ for some $v \in X$. We claim $(v, \bot) \in A$ (hence $\varphi \land A \vdash_1 l$): otherwise the extension $\sigma_v \models \varphi$ of $\tau_v(u) := [u = v]$ satisfies every negative literal in $A$ (since $v$ is not negated in $A$) yet falsifies $l = (v, \bot)$, contradicting $\varphi \land A \models l$. \qedhere
 \end{enumerate}
 \end{proof}
 
@@ -662,7 +742,7 @@ We now assemble three non-recursive CNF gadgets, all with width $\le 3$:
     \item \emph{Satisfaction:} satisfied both by the all-false assignment and, for any $r < s$, by $x_k = [k = r]$, $a_k = [r \le k]$, $z = \top$.
     \item \emph{Unit propagation:} If $x_i = \top$, forward chaining along $\{\neg x_i, a_i\}$ and $\{\neg a_{k-1}, a_k\}$ derives $a_k = \top$ for all $i \le k < s$, in particular $z = a_{s-1} = \top$, and for $j > i$ the clause $\{\neg x_j, \neg a_{j-1}\}$ derives $\neg x_j$. For $j < i$, $\{\neg x_i, \neg a_{i-1}\}$ derives $\neg a_{i-1}$, backward chaining along $\{\neg a_{t}, a_{t+1}\}$ derives $\neg a_t$ for all $t \le i - 1$, and $\{\neg x_j, a_j\}$ derives $\neg x_j$. Similarly, if $\neg z = \neg a_{s-1}$ is derived, backward chaining derives $\neg a_t$ and hence $\neg x_t$ for all $t < s$.
   \end{itemize}
-  \item \textbf{Sinz $\AMO(s)$ ($s \ge 2$):} On $x_0,\dots,x_{s-1}$ and $b_0,\dots,b_{s-2}$, let $\mathrm{sinzAmo}(x, b, s)$ consist of $\{\neg x_0, b_0\}$, $\{\neg x_{s-1}, \neg b_{s-2}\}$, and, for $1 \le i < s - 1$, the three binary clauses $\{\neg x_i, b_i\}$, $\{\neg b_{i-1}, b_i\}$, $\{\neg x_i, \neg b_{i-1}\}$.
+  \item \textbf{Sinz $\AMO(s)$ ($s \ge 2$):} On $x_0,\dots,x_{s-1}$ and $b_0,\dots,b_{s-2}$, let $\mathrm{sinzAmo}(x, b, s)$ consist of $\{\neg x_0, b_0\}$, $\{\neg x_{s-1}, \neg b_{s-2}\}$, and, for $1 \le i < s - 1$, the three binary clauses $\{\neg x_i, b_i\}$, $\{\neg b_{i-1}, b_i\}$, and $\{\neg x_i, \neg b_{i-1}\}$.
   \begin{itemize}[leftmargin=1.4em,itemsep=1pt]
     \item \emph{Size and width:} at most $2 + 3(s - 2) = 3s - 4$ binary clauses ($s \ge 2$).
     \item \emph{Satisfaction \& UP:} satisfied by all-false and by $x_k = [k = r]$, $b_k = [r \le k]$ ($r < s$). The same forward/backward chaining proves $x_i = \top \vdash_1 \neg x_j$ for all $i \ne j < s$.
@@ -685,7 +765,7 @@ We now assemble three non-recursive CNF gadgets, all with width $\le 3$:
   \end{itemize}
 \end{enumerate}
 
-\subsection{Construction of $\MEA(n)$ and Proof of Theorem~\ref{thm:sep}}
+\subsection{Construction of \texorpdfstring{$\MEA(n)$}{ME\_A(n)} and Proof of Theorem~\ref{thm:sep}}
 
 Given $n \ge 1$, set
 \[
@@ -712,7 +792,7 @@ Notice that $|\mathrm{amoi1Part}(r)| \le 2q + (3s - 2) + (3s - 4) = 2q + 6s - 6 
 \]
 
 \begin{proof}[Proof of Theorem~\ref{thm:sep}]
-\textbf{Part (a) --- Width, Semantics, and Input-PC.}
+\textbf{Part (a) --- Width, Semantics, and Input Propagation Completeness.}
 Every clause has width $\le 3$ (the edge clauses and $\mathrm{amoi1Part}$ clauses have width $2$, and $\mathrm{sinzAM}_2$ has width $\le 3$).
 
 We first verify pairwise unit propagation: fix $i \ne j < n$ and assume $x_i = \top$. The two edge clauses for $i$ derive $v_{a_i, u_i} = \top$ and $v_{b_i, v_i} = \top$. Inside part $a_i$, $v_{a_i, u_i} = \top$ derives $R_{a_i, \lfloor u_i/s\rfloor} = \top$ and $C_{a_i, u_i \bmod s} = \top$; by $\mathrm{sinzAmoi}$ and $\mathrm{sinzAmo}$ unit propagation, this derives $z_{a_i} = \top$ and $\neg v_{a_i, u'}$ for every $u' \ne u_i$ (if $\lfloor u'/s \rfloor \ne \lfloor u_i/s \rfloor$, via $R_{a_i}$; otherwise $u' \bmod s \ne u_i \bmod s$, via $C_{a_i}$). Symmetrically, in part $b_i$ we derive $z_{b_i} = \top$ and $\neg v_{b_i, v'}$ for every $v' \ne v_i$.
@@ -793,88 +873,8 @@ yielding $|\MEA(n)| < P_2(n)$ unconditionally for every $n \ge 4{,}826{,}810$.
 \begin{remark}[Exact Sharp Crossover and Input-PC vs.\ Full-PC Witness]\label{rem:fullpc}
 Evaluating the exact integer bounds~\eqref{eq:meA-exact} and $2n + \potH(n) - 9$ across $1 \le k \le 13$ via binary search on constant-$(p, q)$ intervals (certified in \texttt{verify/two\_cnf\_amo\_verify.py}, \texttt{max\_abs\_error = 0}) pinpoints the exact sharp crossover at $N_0 = 417{,}962$ ($k = 9, p = 11, q = 88$: at $n = 417{,}961$, both excess terms equal $2{,}575$; at $n = 417{,}962$, $\potH(n) - 9 = 2{,}576 > 2{,}575$). For the $\lceil\sqrt{q}\rceil$ inner-grid variant ($+2$ clauses per part), the exact sharp crossover is $N_0 = 446{,}892$.
 
-We also explicitly verify that $\MEA$ satisfies Input-PC (Definition~\ref{def:pc}, over $\lit(X)$) but \emph{not} Full-PC over $\lit(X \cup Y)$: at $(p = 3, q = 6, n = 80)$, assuming the auxiliary part indicator $z_0 = \top$ semantically entails $\neg x_{e_{23}}$ for every edge $e_{23}$ connecting parts $1$ and $2$ (since $z_0 = x_{e_{23}} = \top$ forces $z_0 = z_1 = z_2 = \top$, violating $\mathrm{sinzAM}_2$ by unit propagation), yet unit propagation from $\{z_0\}$ alone does not assign $x_{e_{23}}$.
+We also explicitly verify that $\MEA$ is input-propagation-complete (Definition~\ref{def:pc}, over $\lit(X)$) but \emph{not} fully propagation complete over $\lit(X \cup Y)$: at $(p = 3, q = 6, n = 80)$, assuming the auxiliary part indicator $z_0 = \top$ semantically entails $\neg x_{e_{23}}$ for every edge $e_{23}$ connecting parts $1$ and $2$ (since $z_0 = x_{e_{23}} = \top$ forces $z_0 = z_1 = z_2 = \top$, violating $\mathrm{sinzAM}_2$ by unit propagation), yet unit propagation from $\{z_0\}$ alone does not assign $x_{e_{23}}$.
 \end{remark}
-
-\section{Formalized Classical Uniqueness Corollary (Schaefer, 1978)}\label{sec:schaefer}
-
-For completeness within our flat CNF framework (\texttt{TwoCnfAmo/Model.lean}), we include a self-contained proof of the classical corollary of T.~J.~Schaefer's bijunctive dichotomy theorem~\cite{Schaefer1978}: $k = 1$ ($\AMO$) is the only nontrivial cardinality bound $\AMK$ that admits a 2-CNF encoding. We explicitly emphasize that Proposition~\ref{prop:schaefer} is a classical theorem of Schaefer (STOC~1978), not a novel result of this paper.
-
-\begin{proof}[Proof of Proposition~\ref{prop:schaefer}]
-Define the ternary majority operation $\maj(a, b, c) := (a \land b) \lor (a \land c) \lor (b \land c)$ on $\{\bot, \top\}$, and set $\sigma_m(v) := \maj(\sigma_1(v), \sigma_2(v), \sigma_3(v))$ for any three assignments $\sigma_1, \sigma_2, \sigma_3$. Because $\neg \maj(a, b, c) = \maj(\neg a, \neg b, \neg c)$, every literal $l$ satisfies
-\[
-  \mathrm{eval}(\sigma_m, l) = \maj\bigl(\mathrm{eval}(\sigma_1, l),\,\mathrm{eval}(\sigma_2, l),\,\mathrm{eval}(\sigma_3, l)\bigr).
-\]
-For any 2-clause $s(l_1, l_2)$, if $(a_i \lor b_i) = \top$ for $i \in \{1, 2, 3\}$ (where $a_i = \mathrm{eval}(\sigma_i, l_1)$ and $b_i = \mathrm{eval}(\sigma_i, l_2)$), then by pigeonhole among $3$ indices either at least two $a_i$ are $\top$ or at least two $b_i$ are $\top$, so $\maj(a_1, a_2, a_3) \lor \maj(b_1, b_2, b_3) = \top$. Thus any 2-CNF formula $\varphi'$ is closed under coordinatewise $\maj$.
-
-Suppose for contradiction that a width-$\le 2$ CNF $\varphi$ encodes $\AMK(X)$ with $2 \le k < |X|$. Since the all-false assignment satisfies $\AMK(X)$, $\varphi$ is satisfiable, so $\emptyset \notin \varphi$; Lemma~\ref{lem:bridge}(b) yields an equivalent 2-CNF $\varphi'$ with $\mathrm{IsEnc}_2(\AMK(X), X, \varphi')$. Because $|X| \ge k + 1 \ge 3$, choose three distinct elements $x_0, x_1, x_2 \in X$ and a subset $S \subseteq X \setminus \{x_0, x_1, x_2\}$ of size $|S| = k - 2$. Each of the three indicator assignments for $S \cup \{x_0, x_1\}$, $S \cup \{x_0, x_2\}$, and $S \cup \{x_1, x_2\}$ has Hamming weight $k$ on $X$, hence extends to satisfying assignments $\sigma_1, \sigma_2, \sigma_3 \models \varphi'$. Their coordinatewise majority $\sigma_m$ satisfies $\varphi'$, so $\AMK(X, \sigma_m)$ must hold. Yet $\sigma_m(v) = \top$ for every $v \in S$ (all three agree) and for every $v \in \{x_0, x_1, x_2\}$ (two of three agree), giving $|\{v \in X : \sigma_m(v) = \top\}| \ge |S| + 3 = k + 1$, a contradiction.
-\end{proof}
-
-\section{Formal Verification, Reproducibility, and AI-Assistance Disclosure}\label{sec:verify}
-
-\subsection{Lean 4.36.0 + Mathlib4 Formalization}
-
-All definitions and proofs in Sections~\ref{sec:model}--\ref{sec:schaefer} are machine-checked in Lean~4.36.0 against pinned Mathlib4 \texttt{v4.36.0} (commit \texttt{fc4f59e5\allowbreak{}77feb1a4\allowbreak{}956671bc\allowbreak{}04ac18aa\allowbreak{}af8cd842}) in the standalone namespace \texttt{TwoCnfAmo}. Table~\ref{tab:lean} summarizes the module breakdown. Running \texttt{lake build} succeeds with zero \texttt{sorry} placeholders and zero proof linter warnings, and running \texttt{lake env lean} on \texttt{scripts/\allowbreak{}check\_axioms.lean} confirms that all $43$ principal theorems depend exclusively on the three standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound} (zero custom axioms and zero \texttt{native\_decide}).
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{@{}lrrp{8.4cm}@{}}
-\toprule
-Module & Lines & Thms & Scope \\
-\midrule
-\texttt{TwoCnfAmo/Model.lean} & 663 & 41 & Flat model, \texttt{cnf2\_to\_formula2}, 2-SAT completeness, Step~1, Schaefer (1978) corollary \\
-\texttt{TwoCnfAmo/Reduction.lean} & 892 & 19 & Literal substitution, Steps~2--5, \texttt{psi\_acyclic}, \texttt{davis\_putnam\_degree}, \texttt{P2\_step\_recurrence} \\
-\texttt{TwoCnfAmo/Potential.lean} & 629 & 29 & Base cases, \texttt{potH}, Theorem~\ref{thm:lower}, \texttt{cpe2}, Theorem~\ref{thm:limit} (exact limit~$4$) \\
-\texttt{TwoCnfAmo/Separation.lean} & 1{,}417 & 42 & Verbatim Input-PC, \texttt{sinzAmoiCNF}, \texttt{sinzAmoCNF}, \texttt{sinzAtMost2CNF}, \texttt{meA}, Theorem~\ref{thm:sep} \\
-\texttt{TwoCnfAmo.lean} & 82 & 1 & Barrel entry and \texttt{main\_two\_cnf\_amo\_summary} \\
-\texttt{scripts/check\_axioms.lean} & 60 & --- & \texttt{\#print axioms} audit over $43$ principal theorems \\
-\midrule
-\textbf{Total (\texttt{TwoCnfAmo})} & \textbf{3{,}683} & \textbf{132} & $124$ bare + $8$ \texttt{@[simp]} source theorems; $0$ \texttt{sorry}; standard axioms only \\
-\bottomrule
-\end{tabular}
-\caption{Standalone Lean~4.36.0 + Mathlib4 module inventory in \texttt{kpcpark/two-cnf-amo-lower-bound}.}
-\label{tab:lean}
-\end{table}
-
-\subsection{Pure-Stdlib Python Verification Suite and Integer Checkpoints}
-
-The standalone verification suite (\texttt{verify/two\_cnf\_amo\_verify.py}, \texttt{verify/run\_verify.py}, and \texttt{verify/test\_two\_cnf\_amo\_verify.py}) uses exclusively the Python~3.10+ standard library (zero external dependencies for \texttt{run\_verify.py}; \texttt{pytest} used only to invoke the $20$ unit tests) and certifies all claims with exact integer and Boolean arithmetic (\texttt{max\_abs\_error = 0}):
-\begin{itemize}[leftmargin=1.8em,itemsep=1pt]
-  \item $\potH(n)$ monotonicity, $(h(n)+3)^2 > 16n$, and step transitions across $1 \le n \le 100{,}000$ (all $2 \le d \le \lfloor\sqrt{n}\rfloor$ across $4 \le n \le 5{,}000$), plus exact recurrence dynamic programming $Q_{\mathrm{dp}}(n) - (\potH(n) - 9) \in \{0, 1\}$ across $3 \le n \le 2{,}000$;
-  \item exact small-$n$ values $P_2(1..4) = (0, 1, 3, 6)$ and $448$ concrete 2-CNF encodings across $7$ families (Direct, Sinz, Ladder, recursive Chen, Lean-mirrored $\CPE$ including all-false satisfaction, Commander-2, Commander-3) for $n = 1..64$ (with $56$ exhaustive $2^n$ truth-table checks for $n \le 8$);
-  \item $200$ inner $\AMOI_1(q, z)$ checks, $23$ concrete $\MEA$ instances ($8$ exhaustive DPLL truth tables, $363$ verbatim Input-PC partial states for $n \le 5$, and the explicit $\neg\mathrm{FullPC}$ witness $z_0 = \top$ at $(p=3, q=6, n=80)$), sharp thresholds $417{,}962$ / $446{,}892$, Lean tail $4{,}826{,}810$, and exact asymptotic check up to $n = 10^{12}$;
-  \item $64$ Boolean 2-clause tuples and $55$ pairs $(n, k)$ ($2 \le k < n \le 12$) for Schaefer's majority barrier;
-  \item $24$ adversarial Steps~1--3 cases (including explicit 2-SAT witness extensions) and $34$ regular-form instances covering Step~3a DAG-acyclicity, $336$ Step~3b Davis--Putnam auxiliary degree checks, $291$ Step~4 source deletions, and $34$ Step~5 disjoint-incidence $I_v$ checks.
-\end{itemize}
-Table~\ref{tab:checkpoints} lists exact integer checkpoints comparing the 2-CNF excess lower bound $\potH(n) - 9$, both $\MEA$ excess upper bounds, and the $\CPE$ excess upper bound.
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{@{}rrrrrrr@{}}
-\toprule
-$n$ & $k = \lceil n^{1/6}\rceil$ & $(p, q)$ & $\potH(n) - 9$ & $\MEA$ excess (Lean) & $\MEA$ excess ($\lceil\sqrt{q}\rceil$) & $\CPE$ excess \\
-\midrule
-$1$ & $1$ & $(3, 1)$ & $-6$ & $29$ & $35$ & $32$ \\
-$4$ & $2$ & $(4, 1)$ & $-2$ & $42$ & $50$ & $36$ \\
-$100$ & $3$ & $(5, 4)$ & $30$ & $115$ & $125$ & $92$ \\
-$2{,}000$ & $4$ & $(6, 12)$ & $169$ & $272$ & $284$ & $264$ \\
-$417{,}961$ & $9$ & $(11, 88)$ & $2{,}575$ & $2{,}575$ & $2{,}597$ & $2{,}900$ \\
-$\mathbf{417{,}962}$ & $9$ & $(11, 88)$ & $\mathbf{2{,}576}$ & $\mathbf{2{,}575}$ & $2{,}597$ & $2{,}900$ \\
-$446{,}891$ & $9$ & $(11, 91)$ & $2{,}663$ & $2{,}641$ & $2{,}663$ & $2{,}988$ \\
-$\mathbf{446{,}892}$ & $9$ & $(11, 91)$ & $\mathbf{2{,}664}$ & $2{,}641$ & $\mathbf{2{,}663}$ & $2{,}988$ \\
-$1{,}000{,}000$ & $10$ & $(12, 124)$ & $3{,}990$ & $3{,}818$ & $3{,}842$ & $4{,}388$ \\
-$\mathbf{4{,}826{,}810}$ & $14$ & $(16, 201)$ & $\mathbf{8{,}779}$ & $\mathbf{7{,}846}$ & $7{,}878$ & $9{,}356$ \\
-\bottomrule
-\end{tabular}
-\caption{Exact integer excess clauses above $2n$ across key checkpoints (\texttt{verify/two\_cnf\_amo\_verify.py}, \texttt{max\_abs\_error = 0}). Bold rows mark the sharp Lean $\AMOI_1$ crossover ($417{,}962$, gap $+1$), the $\lceil\sqrt{q}\rceil$ $\AMOI_1$ crossover ($446{,}892$, gap $+1$), and the lookup-free Lean tail ($4{,}826{,}810 = 13^6 + 1$, gap $+933$).}
-\label{tab:checkpoints}
-\end{table}
-
-\subsection{AI-Assistance and Methodology Disclosure}\label{sec:disclosure}
-
-In the interest of full scholarly transparency regarding attribution: exploratory proof search (including the source-peeling recurrence and piecewise potential construction), the Lean~4.36.0 + Mathlib4 formalization, the pure-stdlib Python verification suite, and the drafting of this manuscript were predominantly AI-assisted under the direction of the author. The human author selected the Section~6 conjecture of~\cite{Krapivin2026arXiv,Krapivin2026SAT} and Question~7.1 of~\cite{Kucera2019}, directed overall methodology and soundness requirements, audited every exported theorem statement, literature citation (including exact definition alignment for Input-PC vs.\ Full-PC and attribution of Schaefer~1978), and open-problem boundary against primary sources, and enforced strict kernel and reproducibility verification. \textbf{All mathematical claims and theorems in this manuscript rest solely on the deterministic Lean~4.36.0 kernel} (typechecked against \texttt{mathlib4 v4.36.0} using only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero \texttt{sorry}s) and the standalone pure-stdlib verification scripts (\texttt{max\_abs\_error = 0}).
 
 \begin{thebibliography}{99}
 
@@ -888,25 +888,35 @@ J.~Chen,
 \emph{A new SAT encoding of the at-most-one constraint},
 in: Proceedings of the 9th International Workshop on Constraint Modelling and Reformulation (ModRef~2010), 2010.
 
+\bibitem{CramaHammer2011}
+Y.~Crama and P.~L.~Hammer,
+\emph{Boolean Functions: Theory, Algorithms, and Applications},
+Cambridge University Press, 2011. DOI: \texttt{10.1017/CBO9780511852008}.
+
+\bibitem{CreignouKhannaSudan2001}
+N.~Creignou, S.~Khanna, and M.~Sudan,
+\emph{Complexity Classifications of Boolean Constraint Satisfaction Problems},
+Society for Industrial and Applied Mathematics, 2001. DOI: \texttt{10.1137/1.9780898718546}.
+
 \bibitem{DavisPutnam1960}
 M.~Davis and H.~Putnam,
 \emph{A computing procedure for quantification theory},
 Journal of the ACM \textbf{7}(3) (1960), 201--215.
 
-\bibitem{Krapivin2026arXiv}
-A.~Krapivin, B.~Przybocki, and B.~Subercaseaux,
-\emph{Near-optimal encodings of cardinality constraints},
-\texttt{arXiv:2603.28954v2} [cs.CC; cs.LO], April~16, 2026 (v1: March~30, 2026).
-
 \bibitem{Krapivin2026SAT}
 A.~Krapivin, B.~Przybocki, and B.~Subercaseaux,
 \emph{Near-optimal encodings of cardinality constraints},
-in: 29th International Conference on Theory and Applications of Satisfiability Testing (SAT~2026), LIPIcs Vol.~377, Article No.~23, pp.~23:1--23:17, Schloss Dagstuhl, 2026. DOI: \texttt{10.4230/LIPIcs.SAT.2026.23}.
+in: 29th International Conference on Theory and Applications of Satisfiability Testing (SAT~2026), LIPIcs Vol.~377, Article No.~23, pp.~23:1--23:17, Schloss Dagstuhl, 2026. DOI: \texttt{10.4230/LIPIcs.SAT.2026.23}. (Full version: \texttt{arXiv:2603.28954v2}.)
 
 \bibitem{Kucera2019}
 P.~Ku\v{c}era, P.~Savick\'y, and V.~Vorel,
 \emph{A lower bound on CNF encodings of the at-most-one constraint},
-Theoretical Computer Science \textbf{762} (2019), 51--73. (\texttt{arXiv:1704.08934v3}.)
+Theoretical Computer Science \textbf{762} (2019), 51--73. DOI: \texttt{10.1016/j.tcs.2018.09.003}. (\texttt{arXiv:1704.08934v3}.)
+
+\bibitem{Le2026}
+L.~V.~H.~Le,
+\emph{A $2n + 4\sqrt{n} - \ln n - 51$ lower bound for 2-CNF encodings of $\AMO$},
+Zenodo preprint (first version December~4, 2026), DOI: \texttt{10.5281/zenodo.24845262}; also HexagonMath \texttt{2612.00621} (December~7, 2026).
 
 \bibitem{Schaefer1978}
 T.~J.~Schaefer,
