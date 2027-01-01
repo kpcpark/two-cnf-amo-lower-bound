@@ -34,7 +34,7 @@ jobs:
           python-version: "3.12"
 
       - name: Fast static Lean 4 pre-flight (fail closed before cache or build)
-        uses: kpcpark/vericrate@ba5e2e12c6362255b4d5bb96bf4f86c046803f2f # v0.3.1
+        uses: kpcpark/vericrate@0ef42c6818bd939c56d08465993412fe0b78656b # v0.3.6
         with:
           mode: lean
           target: .
@@ -117,7 +117,7 @@ jobs:
 
       - name: Run VeriCrate Tier 2 lean-kernel gate
         id: vericrate-tier2
-        uses: kpcpark/vericrate@ba5e2e12c6362255b4d5bb96bf4f86c046803f2f # v0.3.1
+        uses: kpcpark/vericrate@0ef42c6818bd939c56d08465993412fe0b78656b # v0.3.6
         with:
           mode: lean-kernel
           target: .
